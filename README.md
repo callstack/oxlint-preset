@@ -31,10 +31,10 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 
 | Preset         | Use it for                                    | Active rules |
 | -------------- | --------------------------------------------- | ------------ |
-| `node`         | TypeScript and Node.js                        | 184          |
-| `react`        | React on the web                              | 236          |
-| `nitro-ui`     | NitroUI apps, without rules for HTML          | 232          |
-| `react-native` | React Native and Expo, without rules for HTML | 249          |
+| `node`         | TypeScript and Node.js                        | 202          |
+| `react`        | React on the web                              | 254          |
+| `nitro-ui`     | NitroUI apps, without rules for HTML          | 250          |
+| `react-native` | React Native and Expo, without rules for HTML | 267          |
 
 The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
@@ -70,6 +70,8 @@ Set `env` as in the example, because Oxlint does not read it from `extends`. The
 | Silences the type checker        | `no-explicit-any`, `no-unsafe-type-assertion`, `ban-ts-comment`                  |
 | Excuses unclear code in comments | `no-excuses/no-comments`                                                         |
 | Uses old APIs from training data | `no-deprecated`, `rn-no-deprecated-modules`, `rn-prefer-pressable`               |
+| Prints `[object Object]` in text | `no-base-to-string`, `restrict-template-expressions`                             |
+| Leaves useless code              | `no-unnecessary-template-expression`, `no-unnecessary-type-conversion`           |
 | Writes tests that prove nothing  | `expect-expect`, `no-conditional-expect`, `no-disabled-tests`                    |
 | Makes files and functions grow   | `max-lines` (500), `complexity` (15), `max-params` (4), `max-depth` (3)          |
 | Uses effects for derived state   | `no-derived-state`, `set-state-in-effect`, other React Compiler and effect rules |
@@ -153,7 +155,7 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library has 527 in 199 files, and 284 of them are comments.
+Expect many reports at first. React Native Testing Library has 544 in 199 files, and 284 of them are comments.
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
 2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.

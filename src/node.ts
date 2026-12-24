@@ -29,6 +29,16 @@ const HIDDEN_TYPES = [
   'typescript/no-wrapper-object-types',
 ];
 
+const UNCLEAR_VALUES = [
+  'typescript/no-base-to-string',
+  'typescript/no-mixed-enums',
+  'typescript/no-unsafe-class-instance-assignment',
+  'typescript/no-unsafe-enum-assignment',
+  'typescript/no-unsafe-enum-comparison',
+  'typescript/related-getter-setter-pairs',
+  'typescript/unbound-method',
+];
+
 const LEFTOVERS = [
   'no-console',
   'no-debugger',
@@ -43,14 +53,23 @@ const LEFTOVERS = [
   'no-unused-private-class-members',
   'no-useless-assignment',
   'no-useless-catch',
+  'no-useless-constructor',
   'no-useless-escape',
   'no-useless-rename',
   'no-useless-return',
   'typescript/no-deprecated',
   'typescript/no-duplicate-type-constituents',
+  'typescript/no-meaningless-void-operator',
+  'typescript/no-redundant-type-constituents',
+  'typescript/no-unnecessary-boolean-literal-compare',
   'typescript/no-unnecessary-parameter-property-assignment',
+  'typescript/no-unnecessary-template-expression',
+  'typescript/no-unnecessary-type-arguments',
   'typescript/no-unnecessary-type-assertion',
   'typescript/no-unnecessary-type-constraint',
+  'typescript/no-unnecessary-type-conversion',
+  'typescript/no-unnecessary-type-parameters',
+  'typescript/no-useless-default-assignment',
   'typescript/no-useless-empty-export',
   'unicorn/no-abusive-eslint-disable',
   'unicorn/no-unnecessary-slice-end',
@@ -206,7 +225,13 @@ const WEAK_TESTS = [
 
 const ASSERTIONS = ['expect', 'expect*', 'assert', 'assert*', 'assert.*', 't.assert.*'];
 
-const RELAXED_IN_TESTS = [...TYPE_ESCAPES, 'max-lines', 'typescript/no-unnecessary-type-assertion'];
+const RELAXED_IN_TESTS = [
+  ...TYPE_ESCAPES,
+  'max-lines',
+  'typescript/no-unnecessary-type-assertion',
+  'typescript/no-unsafe-class-instance-assignment',
+  'typescript/unbound-method',
+];
 
 const config: Preset = {
   categories: { correctness: 'off' },
@@ -246,6 +271,7 @@ const config: Preset = {
       [
         ...TYPE_ESCAPES,
         ...HIDDEN_TYPES,
+        ...UNCLEAR_VALUES,
         ...LEFTOVERS,
         ...LOST_ERRORS,
         ...BUGS,
@@ -298,6 +324,27 @@ const config: Preset = {
       },
     ],
     'typescript/prefer-promise-reject-errors': ['error', { allowThrowingAny: true }],
+    'typescript/restrict-plus-operands': [
+      'error',
+      {
+        allowAny: false,
+        allowBoolean: false,
+        allowNullish: false,
+        allowNumberAndString: true,
+        allowRegExp: false,
+      },
+    ],
+    'typescript/restrict-template-expressions': [
+      'error',
+      {
+        allowAny: false,
+        allowBoolean: true,
+        allowNever: false,
+        allowNullish: false,
+        allowNumber: true,
+        allowRegExp: false,
+      },
+    ],
     'typescript/return-await': ['error', 'error-handling-correctness-only'],
     'typescript/switch-exhaustiveness-check': [
       'error',

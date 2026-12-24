@@ -14,7 +14,7 @@ We tested the presets on Callstack code, and turned off the rules that gave fals
 | `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                                              |
 | `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                                                         |
 
-In tests, the rules for type escapes, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
+In tests, the rules for type escapes, unbound methods, class instances, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
 
 ## Why JSDoc is permitted on all exports
 

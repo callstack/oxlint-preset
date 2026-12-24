@@ -92,6 +92,29 @@ test('comments need a reason, a link or an exported item', () => {
   );
 });
 
+test('unclear values are errors in source files but not in tests', () => {
+  const reports = diagnose('node').filter(({ filename }) =>
+    /values\.(?:test\.)?ts$/u.test(filename),
+  );
+  const codesIn = (end: string) =>
+    new Set(reports.filter(({ filename }) => filename.endsWith(end)).map(({ code }) => code));
+  const found = codesIn('src/values.ts');
+  const expected = [
+    'eslint(no-useless-constructor)',
+    'typescript(no-base-to-string)',
+    'typescript(no-unnecessary-template-expression)',
+    'typescript(no-unsafe-class-instance-assignment)',
+    'typescript(no-unsafe-enum-comparison)',
+    'typescript(restrict-template-expressions)',
+    'typescript(unbound-method)',
+  ];
+  assert.deepEqual(
+    expected.filter((code) => !found.has(code)),
+    [],
+  );
+  assert.deepEqual(codesIn('values.test.ts'), new Set());
+});
+
 test('the nitro-ui rules report only the bad code', () => {
   const reports = diagnose('nitro-ui').filter(
     ({ code, filename }) =>
