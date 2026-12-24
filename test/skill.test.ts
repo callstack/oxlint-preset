@@ -99,13 +99,31 @@ test('unsuppress removes rules from the repository or from one folder', (context
   assert.deepEqual(unsuppress(cwd, 'eqeqeq,max-params'), { 'src/b.ts': {}, 'src/cart/a.ts': {} });
 });
 
-function compareRules(context: TestContext, before: object, after: object) {
+function runCompareRules(
+  context: TestContext,
+  before: object,
+  after: object,
+  files: Array<string> = [],
+) {
   const cwd = createProject(context);
+  for (const file of files) {
+    mkdirSync(path.join(cwd, path.dirname(file)), { recursive: true });
+    writeFileSync(path.join(cwd, file), source);
+  }
+  git(cwd, 'add', '.');
   writeFileSync(path.join(cwd, 'before.json'), JSON.stringify(before));
   writeFileSync(path.join(cwd, 'after.json'), JSON.stringify(after));
-  const { stdout } = run(cwd, 'node', [`${scripts}compare-rules.mjs`, 'before.json', 'after.json']);
-  const [lost, weaker, changed] = stdout
-    .trimEnd()
+  return run(cwd, 'node', [`${scripts}compare-rules.mjs`, 'before.json', 'after.json']);
+}
+
+function compareRules(
+  context: TestContext,
+  before: object,
+  after: object,
+  files: Array<string> = [],
+) {
+  const [lost, weaker, changed] = runCompareRules(context, before, after, files)
+    .stdout.trimEnd()
     .split(/^Rules .*:\n/mu)
     .slice(1)
     .map((section) => section.trim().split(/\n\s*/u));
@@ -124,7 +142,7 @@ test('compare-rules lists lost rules and changed options', (context) => {
   assert.deepEqual(compareRules(context, before, after), {
     lost: ['eqeqeq'],
     weaker: ['none'],
-    changed: ['max-params: [3] -> [4] in src/**'],
+    changed: ['max-params: [3] -> [4] in 2 files (src/b.ts, src/cart/a.ts)'],
   });
 });
 
@@ -136,25 +154,26 @@ test('compare-rules lists rules with a lower severity', (context) => {
   );
   assert.deepEqual(result, {
     lost: ['none'],
-    weaker: ['eqeqeq: error -> warning in the global rules'],
+    weaker: ['eqeqeq: error -> warning in 2 files (src/b.ts, src/cart/a.ts)'],
     changed: ['none'],
   });
 });
 
-test('compare-rules lists rules that are active in fewer files', (context) => {
+test('compare-rules says where a rule is still active', (context) => {
   const everywhere = { rules: { eqeqeq: 'deny' } };
   const onlyTests = { overrides: [{ files: ['tests/*.js'], rules: { eqeqeq: 'deny' } }] };
   const notInTests = {
     ...everywhere,
     overrides: [{ files: ['tests/*.js'], excludeFiles: ['tests/a.js'], rules: { eqeqeq: 'off' } }],
   };
-  assert.deepEqual(compareRules(context, everywhere, onlyTests).weaker, [
-    'eqeqeq: error -> off in the global rules, but still active in tests/*.js',
+  const files = ['tests/a.js', 'tests/b.js'];
+  assert.deepEqual(compareRules(context, everywhere, onlyTests, files).weaker, [
+    'eqeqeq: error -> off in 2 files (src/b.ts, src/cart/a.ts), still active in 2 files (tests/a.js, tests/b.js)',
   ]);
-  assert.deepEqual(compareRules(context, everywhere, notInTests).weaker, [
-    'eqeqeq: error -> off in tests/*.js, except tests/a.js',
+  assert.deepEqual(compareRules(context, everywhere, notInTests, files).weaker, [
+    'eqeqeq: error -> off in 1 file (tests/b.js), still active in 3 files (src/b.ts, src/cart/a.ts, tests/a.js)',
   ]);
-  assert.deepEqual(compareRules(context, notInTests, everywhere).weaker, ['none']);
+  assert.deepEqual(compareRules(context, notInTests, everywhere, files).weaker, ['none']);
 });
 
 test('compare-rules lists a new override that turns off an old override', (context) => {
@@ -164,6 +183,64 @@ test('compare-rules lists a new override that turns off an old override', (conte
     context,
     { overrides: [typescript] },
     { overrides: [typescript, buildScripts] },
+    ['scripts/run.ts'],
   );
-  assert.deepEqual(result.weaker, ['eqeqeq: error -> off in scripts/**']);
+  assert.deepEqual(result.weaker, [
+    'eqeqeq: error -> off in 1 file (scripts/run.ts), still active in 2 files (src/b.ts, src/cart/a.ts)',
+  ]);
+});
+
+test('compare-rules matches the patterns of overrides', (context) => {
+  const before = {
+    overrides: [
+      { files: ['**/*.ts'], rules: { eqeqeq: 'deny' } },
+      { files: ['**/__tests__/**/*.[jt]s?(x)'], rules: { 'no-alert': 'deny' } },
+    ],
+  };
+  const after = {
+    overrides: [
+      { files: ['*.ts'], rules: { eqeqeq: 'deny' } },
+      { files: ['./scripts/**'], rules: { 'no-alert': 'deny' } },
+    ],
+  };
+  const files = ['scripts/run.ts', 'src/.hidden/c.ts', 'src/__tests__/d.ts'];
+  assert.deepEqual(compareRules(context, before, after, files), {
+    lost: ['none'],
+    weaker: [
+      'no-alert: error -> off in 1 file (src/__tests__/d.ts), still active in 1 file (scripts/run.ts)',
+    ],
+    changed: ['none'],
+  });
+});
+
+test('compare-rules gives the number of files and some examples', (context) => {
+  const { stdout } = runCompareRules(
+    context,
+    { rules: { eqeqeq: 'deny' } },
+    { rules: { eqeqeq: 'warn' } },
+    ['src/c.ts', 'src/d.ts'],
+  );
+  assert.match(stdout, /^Files compared: 4\./u);
+  assert.match(stdout, /in 4 files \(such as src\/b\.ts, src\/c\.ts, src\/cart\/a\.ts\)/u);
+});
+
+test('compare-rules names the files that new ignore patterns remove', (context) => {
+  const { stdout } = runCompareRules(
+    context,
+    { rules: { eqeqeq: 'deny' }, ignorePatterns: ['dist/'] },
+    { rules: { eqeqeq: 'deny' }, ignorePatterns: ['dist/', '*.config.{js,ts}', 'cart/', '/b.js'] },
+    ['app/dist/e.js', 'app/b.js', 'b.js', 'jest.config.js'],
+  );
+  assert.match(stdout, /^Files compared: 2\./u);
+  assert.match(
+    stdout,
+    /New ignorePatterns remove 3 files \(b\.js, jest\.config\.js, src\/cart\/a\.ts\) from lint\./u,
+  );
+});
+
+test('compare-rules fails if Git tracks no file to compare', (context) => {
+  const config = { rules: { eqeqeq: 'deny' }, ignorePatterns: ['src/'] };
+  const { status, stderr } = runCompareRules(context, config, config);
+  assert.equal(status, 1);
+  assert.match(stderr, /Git tracks no linted files/u);
 });
