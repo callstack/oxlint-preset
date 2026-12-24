@@ -5,17 +5,19 @@ import { test } from 'node:test';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-type Report = { diagnostics: Array<{ code?: string }> };
+type Report = { diagnostics: Array<{ code?: string; filename: string; message: string }> };
 
-const lint = (name: string) => {
+const diagnose = (name: string) => {
   const args = ['-c', `${root}test/configs/${name}.mjs`, '-f', 'json', 'src'];
   const { stdout } = spawnSync(`${root}node_modules/.bin/oxlint`, args, {
     cwd: `${root}test/fixtures`,
     encoding: 'utf8',
   });
   const report = JSON.parse(stdout) as Report;
-  return new Set(report.diagnostics.map(({ code }) => code));
+  return report.diagnostics;
 };
+
+const lint = (name: string) => new Set(diagnose(name).map(({ code }) => code));
 
 const BASE = [
   'typescript(no-explicit-any)',
@@ -27,6 +29,7 @@ const BASE = [
   'typescript(switch-exhaustiveness-check)',
   'import(no-cycle)',
   'eslint(max-params)',
+  'no-excuses(no-comments)',
   'jest(no-disabled-tests)',
   'jest(expect-expect)',
   'jest(no-conditional-expect)',
@@ -72,6 +75,14 @@ test('the node preset has no React rules', () => {
     [...lint('node')].filter((code) => code?.startsWith('react')),
     [],
   );
+});
+
+test('comments need a reason, a link or an exported item', () => {
+  const reports = diagnose('node').filter(({ filename }) => filename.endsWith('comments.ts'));
+  assert.deepEqual(new Set(reports.map(({ message }) => message.split(/[.:]/u)[0])), [
+    'Comment not allowed',
+    'JSDoc not allowed here',
+  ]);
 });
 
 test('a project can turn off a preset rule', () => {

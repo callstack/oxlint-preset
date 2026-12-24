@@ -8,9 +8,9 @@ Import one preset. There is no default export path, so each project must name it
 
 | Preset           | Use it for                                                        | Active rules |
 | ---------------- | ----------------------------------------------------------------- | ------------ |
-| `./node`         | TypeScript and Node.js                                            | 184          |
-| `./react`        | React on the web (includes `./node`)                              | 236          |
-| `./react-native` | React Native and Expo (includes `./node` and React, no DOM rules) | 249          |
+| `./node`         | TypeScript and Node.js                                            | 185          |
+| `./react`        | React on the web (includes `./node`)                              | 237          |
+| `./react-native` | React Native and Expo (includes `./node` and React, no DOM rules) | 250          |
 
 ## Strictness
 
@@ -54,10 +54,30 @@ The rule list is our own and explicit.
 | Agent habit                      | Rules                                                                                                  |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Silences the type checker        | `no-explicit-any`, `no-unsafe-type-assertion`, `no-non-null-assertion`, `ban-ts-comment` with a reason |
+| Excuses unclear code in comments | `no-excuses/no-comments`                                                                               |
 | Uses old APIs from training data | `no-deprecated`, `rn-no-deprecated-modules`, `rn-prefer-pressable`                                     |
 | Writes tests that prove nothing  | `expect-expect`, `no-conditional-expect`, `no-disabled-tests`                                          |
 | Makes files and functions grow   | `complexity` 15, `max-depth` 3, `max-params` 4, `max-lines` 500                                        |
 | Uses effects for derived state   | nine `react-doctor` effect rules, React Compiler rules                                                 |
+
+## Comments
+
+[`no-excuses/no-comments`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses) reports code comments, also in tests. These comments are permitted:
+
+- JSDoc on exported items.
+- Directives with a reason in the same comment.
+- Comments with a link to an issue, a pull request or an RFC.
+- License headers.
+
+A library can be stricter and permit JSDoc only on its public API:
+
+```ts
+rules: {
+  'no-excuses/no-comments': ['error', { jsdoc: 'public', entries: ['src/index.ts'] }],
+},
+```
+
+This is not the default, because applications have no public API, and many libraries export build output. The rule cannot find their source files without `entries`.
 
 ## Turned off after the tests on Callstack code
 
@@ -89,11 +109,12 @@ export default defineConfig({
 
 ## Limits
 
-- JS plugin rules do not run on plain `.ts` files, except `use*.ts` and `*styles.ts`. This keeps large repositories fast.
+- React and React Native rules from JS plugins do not run on plain `.ts` files, except `use*.ts` and `*styles.ts`. This keeps large repositories fast.
 - The fix of `prefer-at` can cause a type error if `noUncheckedIndexedAccess` is off in `tsconfig.json`.
 - A migration from the Callstack ESLint preset leaves unused `eslint-disable` comments, for example for `promise/*`. The preset reports them.
 - `react/refs` reports the builder API of react-native-gesture-handler (most of the 22 reports in the agent-device test app). Not solved yet.
 - Oxlint has no `import/no-extraneous-dependencies`. The Callstack ESLint preset has it.
+- `no-excuses/no-comments` has no autofix, and it makes many reports in old code: 284 in RNTL. Turn it off first, and adopt it in small steps.
 - Flow and formatting rules are not included.
 
 ## Development

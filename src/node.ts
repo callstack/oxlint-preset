@@ -214,6 +214,7 @@ const config: Preset = {
   env: { browser: true, builtin: true, es2024: true, node: true },
   jsPlugins: [
     { name: 'quality', specifier: import.meta.resolve('@nkzw/oxlint-config/quality/index.js') },
+    { name: 'no-excuses', specifier: import.meta.resolve('oxlint-plugin-no-excuses') },
     { name: 'no-only-tests', specifier: import.meta.resolve('eslint-plugin-no-only-tests') },
   ],
   options: { reportUnusedDisableDirectives: 'error', typeAware: true, typeCheck: true },
@@ -258,6 +259,7 @@ const config: Preset = {
     ),
 
     eqeqeq: ['error', 'always', { null: 'ignore' }],
+    'no-excuses/no-comments': ['error', { jsdoc: 'exported' }],
     'no-restricted-globals': [
       'error',
       'event',
