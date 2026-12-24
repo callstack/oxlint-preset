@@ -278,6 +278,14 @@ test('the nitro-ui rules report only the bad code', () => {
   );
 });
 
+test('a spread in accessibilityState does not stop the linter', () => {
+  const messages = diagnose('react-native').map(({ message }) => message);
+  assert.deepEqual(
+    messages.filter((message) => message.startsWith('Error running JS plugin')),
+    [],
+  );
+});
+
 test('a project can turn off a preset rule', () => {
   assert.equal(lint('custom').has('react-doctor(effect-needs-cleanup)'), false);
 });

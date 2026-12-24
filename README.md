@@ -34,7 +34,7 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 | `node`         | TypeScript and Node.js                        | 206          |
 | `react`        | React on the web                              | 265          |
 | `nitro-ui`     | NitroUI apps, without rules for HTML          | 254          |
-| `react-native` | React Native and Expo, without rules for HTML | 271          |
+| `react-native` | React Native and Expo, without rules for HTML | 270          |
 
 The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
@@ -166,6 +166,7 @@ Expect many reports at first. React Native Testing Library has 555 in 199 files,
 - The mobile presets report `Buffer`, `__dirname`, `__filename`, `document`, `localStorage` and `sessionStorage`, except in tests, `*.config.*` and `scripts` folders. In `*.web.*` files, browser globals are permitted. In a repository that also has Node.js packages, use the `node` preset for them.
 - The `nitro-ui/*` rules, except `no-dynamic-public-env`, run only in files that import a `nitro-ui-*` package. They do not see a file that contains only colors, or a file that gets NitroUI components only from your own modules.
 - `void save()` satisfies the promise rules, but it does not handle an error. Write `save().catch(reportError)` if the error is important.
+- `has-valid-accessibility-role` does not know some newer roles, such as `grid`. Add a disable line for them.
 - npm also installs ESLint, because two plugins name it as a peer dependency. The presets do not run it.
 - `react/refs` reports the builder API of `react-native-gesture-handler`.
 - The automatic fixes of `prefer-string-replace-all` and `prefer-object-has-own` need `lib` ES2022 or later in `tsconfig.json`. If your `lib` is older, turn these rules off before you run `oxlint --fix`.

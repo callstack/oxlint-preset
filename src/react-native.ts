@@ -25,7 +25,6 @@ const ACCESSIBILITY = [
   'has-valid-accessibility-actions',
   'has-valid-accessibility-descriptors',
   'has-valid-accessibility-role',
-  'has-valid-accessibility-state',
   'has-valid-accessibility-value',
   'no-nested-touchables',
 ].map((rule) => `react-native-a11y/${rule}`);

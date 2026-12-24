@@ -12,6 +12,7 @@ We tested the presets on Callstack code, and turned off the rules that gave fals
 | `prefer-at`                     | Its automatic fix changes `items[items.length - 1]` to `items.at(-1)`. This adds `undefined` to the type if `noUncheckedIndexedAccess` is off. It also needs `lib` ES2022. Both can break the type check. |
 | `require-await`                 | An agent can add a useless `await` to satisfy it. If the agent removes `async` instead, a rejected promise becomes an immediate throw.                                                                    |
 | `no-invalid-void-type`          | It reports `Promise.withResolvers<void>()`, which is correct. No option permits it. This was about two of three reports on agent-device.                                                                  |
+| `has-valid-accessibility-state` | It fails with an error if `accessibilityState` contains a spread, such as `{ ...state, disabled }`. TypeScript checks the keys and values.                                                                |
 | `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                                              |
 | `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                                                         |
 
