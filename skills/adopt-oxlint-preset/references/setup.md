@@ -1,27 +1,49 @@
 # Setup
 
-## Choose the preset
+## Save the old rules
 
-| Project                                                        | Preset         |
-| -------------------------------------------------------------- | -------------- |
-| TypeScript or Node.js, or a React library that renders no HTML | `node`         |
-| React on the web                                               | `react`        |
-| React Native or Expo                                           | `react-native` |
-| NitroUI                                                        | `nitro-ui`     |
+Save the files outside the repository, for example in a temporary folder. Also save the list of rules that the ESLint command cannot convert, for the report. If the project has no linter, skip this section.
 
-Install `@callstack/oxlint-preset`, `oxlint` and `tsrs` as development dependencies. Create `oxlint.config.ts`:
+- **ESLint:** list its rules in Oxlint format. The command also names the rules that Oxlint does not have:
 
-```ts
-import node from '@callstack/oxlint-preset/node';
-import { defineConfig } from 'oxlint';
+  ```sh
+  npx @oxlint/migrate eslint.config.mjs --type-aware --details --output-file <temp-folder>/rules-before.json
+  ```
 
-export default defineConfig({
-  extends: [node],
-  env: node.env,
-});
-```
+- **Oxlint:** save the rules, and copy the configuration file, because it can have the same name as the new one:
 
-Then do the section for the starting point, and [Lint in CI](#lint-in-ci).
+  ```sh
+  npx oxlint --print-config > <temp-folder>/rules-before.json
+  ```
+
+## Install the preset
+
+1. Choose the preset:
+
+   | Project                                                                                         | Preset         |
+   | ----------------------------------------------------------------------------------------------- | -------------- |
+   | TypeScript or Node.js, or a React library that renders neither HTML nor React Native components | `node`         |
+   | React on the web                                                                                | `react`        |
+   | React Native or Expo, and libraries for them                                                    | `react-native` |
+   | NitroUI                                                                                         | `nitro-ui`     |
+
+2. If the project uses Oxlint, remove its old configuration file. Oxlint stops if a folder has both `.oxlintrc.json` and `oxlint.config.ts`, and a JSON configuration cannot extend the preset.
+3. Install `@callstack/oxlint-preset`, `oxlint` and `tsrs` as development dependencies. If the project pins an exact `oxlint` version of 1.99.0 or later, keep the pin. If the package manager refuses a package because it is too new, ask the user before you add an exception. Ask one time for all packages, because it can also refuse plugins of the preset, such as `oxlint-plugin-no-excuses`.
+4. Create `oxlint.config.ts`. If `package.json` does not have `"type": "module"`, name it `oxlint.config.mts`, because Node.js prints a warning for the other name:
+
+   ```ts
+   import node from '@callstack/oxlint-preset/node';
+   import { defineConfig } from 'oxlint';
+
+   export default defineConfig({
+     extends: [node],
+     env: node.env,
+   });
+   ```
+
+5. Do the section for the starting point: [No linter](#no-linter), [ESLint](#eslint) or [Other Oxlint rules](#other-oxlint-rules).
+6. If you saved the old rules, run `npx oxlint --print-config > <temp-folder>/rules-after.json`. Then compare them with [compare-rules.mjs](../scripts/compare-rules.mjs): `node <skill-dir>/scripts/compare-rules.mjs <temp-folder>/rules-before.json <temp-folder>/rules-after.json`. A lost rule can have a replacement with another name, such as `react-doctor/rn-no-raw-text` for `react-native/no-raw-text`. Do not add lost rules. Put them in the report, and recommend the ones that the project needs.
+7. Set the `lint` script in the `package.json` of the lint folder to `oxlint`. If the old script had a path, such as `eslint src`, compare the files that lint now reads. Add generated files, vendored files such as `.yarn/`, and separate projects such as `examples`, to `ignorePatterns`. Run it in CI for every pull request. The baseline and `check-baseline.mjs` do not find new reports without it.
 
 ## No linter
 
@@ -30,40 +52,43 @@ Check that `.gitignore` contains `node_modules` and the build folders, because O
 ## ESLint
 
 1. Do not convert the ESLint rules, because the preset replaces them. Copy the ignored paths to `ignorePatterns`.
-2. List the rules that the project loses:
+2. While ESLint is still installed, change the `eslint-disable` comments, so that `oxlint --fix` can remove the unused ones:
 
    ```sh
-   npx @oxlint/migrate eslint.config.mjs --type-aware --details --output-file eslint-rules.json
+   npx @oxlint/migrate eslint.config.mjs --replace-eslint-comments --output-file <temp-folder>/unused.json
    ```
 
-   Compare the file with `npx oxlint --print-config`, then delete it. Do not add lost rules. Put them in the report, and recommend the ones that the project needs.
+   The command also changes files that ESLint ignored, such as separate projects in `examples`. Restore those files.
 
 3. Check if ESLint also formats the code. `@callstack/eslint-config` runs Prettier as a rule. If the project uses it, add a `prettier --check` or `oxfmt --check` command.
-4. Change Git hooks and editor settings to Oxlint. Then remove ESLint, its plugins and its configuration.
-
-Used `eslint-disable` comments continue to work, also with names such as `@typescript-eslint/no-explicit-any`.
+4. Change Git hooks and editor settings to Oxlint. Then remove ESLint, its plugins, its configuration, its cache file, and its entries in `resolutions` or `overrides`.
 
 ## Other Oxlint rules
 
-1. Save the current rules outside the repository: `npx oxlint --print-config > /tmp/rules-before.json`.
-2. Replace `.oxlintrc.json` with `oxlint.config.ts`. A JSON configuration cannot extend the preset, and Oxlint stops if a folder has both files.
-3. Remove the other preset, `oxlint-tsgolint` (`tsrs` replaces it), and direct dependencies on plugins that the preset includes, such as `oxlint-plugin-no-excuses`.
-4. Keep `ignorePatterns`, `settings`, and rules that are specific to the project, such as `no-restricted-imports`. Remove all other `rules` and `overrides`, because they replace the values of the preset and can make it weaker.
-5. Compare `npx oxlint --print-config` with the saved file. Put the lost rules in the report.
+1. Copy `ignorePatterns`, `settings`, rules that are specific to the project, such as `no-restricted-imports`, and the options of `no-excuses/no-comments` from the old configuration. If the comment rule has `entries` and no `jsdoc`, add `jsdoc: 'public'`. Leave out all other `rules` and `overrides`, because they replace the values of the preset and can make it weaker.
+2. Remove the other preset, `oxlint-tsgolint` (`tsrs` replaces it), and direct dependencies on plugins that the preset includes, such as `oxlint-plugin-no-excuses`.
 
-## Lint in CI
+## Reports outside the baseline
 
-Set the `lint` script in `package.json` to `oxlint`, and run it in CI for every pull request. The baseline and `check-baseline.mjs` do not find new reports without it.
+- **Unused disable comments:** `oxlint --fix` removes most unused `oxlint-disable` comments. Remove the others by hand, also `eslint-disable` comments that remain. If a comment names several rules, remove only the unused names.
+- **Type errors,** such as `typescript(TS2304)`: repair real errors. They are false if a file belongs to another `tsconfig`, or if it imports build output that does not exist. If CI already runs `tsc`, set `options: { typeCheck: false }`.
+- **Files that need build output or another `tsconfig`:** rules that use types can still give false reports there, such as `no-unsafe-call`. Add files that only re-export build output to `ignorePatterns`. For other files, tell the user in the report, and do not repair these reports.
 
 ## The comment question
 
-Ask the user this, with the number of reports:
+If the project already uses `no-excuses/no-comments`, keep its options and do not ask. Say so in the report.
+
+Else run `npx oxlint`, count the reports of the rule, and ask the user. Replace N, say how many of the N are disable comments without a reason, and use only the last sentence that fits:
 
 > The preset has a rule against most comments, `no-excuses/no-comments`. It gives N reports here. Do you want it?
 >
 > I recommend it for code that agents write. Agents often add a comment to explain unclear code. Without it, they must make the code clear. Comments also become wrong when the code changes, and agents trust them.
 >
-> The rule permits JSDoc on exported items, directives with a reason, license headers, and comments with a link to an issue, a pull request or an RFC. The cost: it also reports comments that explain a real constraint. The baseline can keep your old comments, so the rule then applies only to new ones.
+> The rule permits JSDoc on exported items, directives with a reason, license headers, and comments with a link to an issue, a pull request or an RFC. The cost: it also reports comments that explain a real constraint.
+>
+> _With a baseline:_ Your old comments can stay, so the rule applies only to new ones.
+>
+> _Without a baseline:_ I will replace these comments now, and keep the constraints that they explain.
 
 - **Yes:** change nothing.
 - **Yes, with other JSDoc rules:** set the [`jsdoc` option](https://github.com/callstack/oxlint-preset#comments).

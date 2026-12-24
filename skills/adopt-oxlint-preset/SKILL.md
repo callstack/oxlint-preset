@@ -13,24 +13,27 @@ Do only one part for each run, and stop after it:
 - The baseline is on the default branch, and CI does not check it: do **Part B**.
 - The user asks to repair old reports: do **Part C**.
 
-Use the package manager of the project for each `npx` command. Run Oxlint from the folder that contains `oxlint.config.ts`, because Oxlint reads the baseline only from the current folder.
+Replace `npx` with the command of the project: for example `yarn oxlint` for the installed Oxlint, and `yarn dlx` for `@oxlint/migrate`, which is not installed. The **lint folder** is the folder that contains `oxlint.config.ts`, which can be a subfolder of the repository. Run all commands from the lint folder, also in CI, because Oxlint reads the baseline only from the current folder.
 
 ## Part A: Add the preset
 
-Make one branch, with one commit for each step that changes files.
+Follow the Git and pull request rules of the repository. If they permit it, make one branch, with one commit for each step that changes files. If they forbid commits, leave the changes in the working tree, and give the user the report. Lint can fail until step 6.
 
-1. **Install the preset.** Follow [setup](references/setup.md) for the starting point of the project: no linter, ESLint, or other Oxlint rules.
-2. **Ask the user about comments.** Run `npx oxlint` and count the reports of `no-excuses/no-comments`. Ask the user if they want this rule, with the text in [setup](references/setup.md#the-comment-question). Wait for the answer before step 5, because a "no" changes what the baseline contains.
-3. **Apply the automatic fixes.** If `lib` in `tsconfig.json` is older than ES2022, first turn off `unicorn/prefer-string-replace-all` and `prefer-object-has-own`. Run `npx oxlint --fix`, then the formatter, the type check and the tests. Do not use `--fix-suggestions` or `--fix-dangerously`, because they can change behavior.
-4. **Repair what a baseline cannot hold.** Remove unused `eslint-disable` comments, which `--fix` does not remove. Repair type errors, such as `typescript(TS2304)`. If the type errors are false because a file belongs to another `tsconfig`, and CI already runs `tsc`, set `options: { typeCheck: false }`.
-5. **Record the baseline.** If fewer than 20 reports remain, repair them as in Part C, and skip the baseline. Else run `npx oxlint --suppress-all`, and add `oxlint-suppressions.json` to the ignored files of the formatter, because Oxlint writes it without a final newline.
-6. **Add the agent rules.** Copy the lines from [agent rules](references/agent-rules.md) to `AGENTS.md` or `CLAUDE.md`.
-7. **Check.** `npx oxlint`, the type check and the tests must pass.
+1. **Save the old rules.** Install the existing dependencies, but not the preset. Find the linter of the project, and do [Save the old rules](references/setup.md#save-the-old-rules). After you add the preset, you cannot export them.
+2. **Install the preset.** Follow [setup](references/setup.md#install-the-preset).
+3. **Apply the automatic fixes.** If `lib` in `tsconfig.json` is older than ES2022, turn off `unicorn/prefer-string-replace-all` and `prefer-object-has-own`, and keep them off. Run `npx oxlint --fix`, then the formatter. Read the diff: remove imports that are now unused, and undo a fix that hides a real problem. Then run the type check and the tests. Do not use `--fix-suggestions` or `--fix-dangerously`, because they can change behavior.
+4. **Repair what a baseline cannot hold.** Follow [reports outside the baseline](references/setup.md#reports-outside-the-baseline).
+5. **Ask the user about comments.** Follow [the comment question](references/setup.md#the-comment-question). Wait for the answer, because a "no" changes what the baseline contains.
+6. **Record the baseline, or repair the reports now.**
+   - If few reports remain, and their repairs keep the pull request easy to review, repair them with [How to repair](references/repair.md#how-to-repair). You then need no baseline, and Parts B and C do not apply. As a guide, this fits about 20 simple reports, but fewer if the repairs change types or behavior.
+   - Else run `npx oxlint --suppress-all`. Add `oxlint-suppressions.json` to the ignored files of the formatter, because Oxlint writes it without a final newline.
+7. **Update the instructions.** Follow [agent rules](references/agent-rules.md). Also correct project documents that name the old linter.
+8. **Check.** `npx oxlint`, the type check and the tests must pass. If the project has a build, lint must pass with and without the build output. Find CI jobs that run lint with other dependency versions, such as a nightly job. Their type information changes the counts, so lint fails there. Recommend to run lint only with the locked versions.
 
 ## Part B: Check the baseline in CI
 
-1. Copy [check-baseline.mjs](scripts/check-baseline.mjs) to `scripts/` in the project. It compares the baseline with the one on `origin/main`, or on the Git ref in its first argument. It fails if the count of a rule increases in a file.
-2. Run it in CI for pull requests. Fetch the default branch first: `git fetch --depth=1 origin main:refs/remotes/origin/main`.
+1. Copy [check-baseline.mjs](scripts/check-baseline.mjs) to `scripts/` in the lint folder. It compares the baseline with the one on `origin/main`, or on the Git ref in its first argument. It fails if the count of a rule increases in a file. Run the formatter of the project on it.
+2. Run it in CI after lint, from the lint folder, and only for pull requests. Fetch the default branch first: `git fetch --depth=1 origin main:refs/remotes/origin/main`.
 3. Show that it passes without a change, and fails after you increase a count. Then undo the increase.
 
 ## Part C: Repair old reports
@@ -45,11 +48,13 @@ Follow [repair](references/repair.md).
 
 ## Report
 
-Put this in the pull request description, and give the user a short summary:
+Put this in the pull request description, and give the user a short summary. Leave out the items that do not apply to the part that you did:
 
-- The rules that the project had before and does not have now.
+- The rules that the project had before and does not have now, the rules with other options, and the ones that you recommend to add again.
+- The rules that are off, with the reason.
 - The number of reports in the baseline for each rule, or that there is no baseline.
 - Each new disable comment, with its reason.
-- Each repair that changes runtime code, and why it is necessary.
-- The next part, and the rules to repair first.
-- For the user: make lint a required check after the merge.
+- Each change of runtime code, by hand or by `--fix`, and why it is necessary. Group mechanical changes.
+- Problems in the code that you found and did not repair.
+- The next part, and the rules to repair first. Without a baseline, say that the adoption is complete.
+- For the user: make lint a required check after the merge. If the lockfile still contains ESLint, explain that two plugins name it as a peer dependency, and that the preset does not run it.

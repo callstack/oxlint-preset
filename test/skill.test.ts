@@ -83,14 +83,43 @@ const unsuppress = (cwd: string, ...args: Array<string>) => {
   return JSON.parse(readFileSync(path.join(cwd, baselineFile), 'utf8')) as Counts;
 };
 
-test('unsuppress removes a rule from the repository or from one folder', (context) => {
+test('unsuppress rejects a rule that is not in the baseline', (context) => {
+  const cwd = createProject(context);
+  const { status, stderr } = run(cwd, 'node', [`${scripts}unsuppress.mjs`, 'max-params', 'lib/']);
+  assert.equal(status, 1);
+  assert.match(stderr, /no reports for this rule and folder: max-params lib\//u);
+});
+
+test('unsuppress removes rules from the repository or from one folder', (context) => {
   const cwd = createProject(context);
   assert.deepEqual(unsuppress(cwd, 'eqeqeq', 'src/cart/'), {
     'src/b.ts': { eqeqeq: { count: 1 } },
     'src/cart/a.ts': { 'max-params': { count: 2 } },
   });
-  assert.deepEqual(unsuppress(cwd, 'eqeqeq'), {
-    'src/b.ts': {},
-    'src/cart/a.ts': { 'max-params': { count: 2 } },
-  });
+  assert.deepEqual(unsuppress(cwd, 'eqeqeq,max-params'), { 'src/b.ts': {}, 'src/cart/a.ts': {} });
+});
+
+test('compare-rules lists lost rules and changed options', (context) => {
+  const cwd = createProject(context);
+  const before = {
+    rules: { eqeqeq: 'error', '@typescript-eslint/no-namespace': 'error', 'no-var': 'off' },
+    overrides: [{ rules: { 'max-params': ['error', 3], 'no-alert': 'warn' } }],
+  };
+  const after = {
+    rules: { 'max-params': ['error', 4], 'typescript/no-namespace': 'error' },
+    overrides: [{ rules: { 'eslint/no-alert': 'error' } }],
+  };
+  writeFileSync(path.join(cwd, 'before.json'), JSON.stringify(before));
+  writeFileSync(path.join(cwd, 'after.json'), JSON.stringify(after));
+  const args = [`${scripts}compare-rules.mjs`, 'before.json', 'after.json'];
+  assert.equal(
+    run(cwd, 'node', args).stdout,
+    [
+      'Rules that are no longer active:',
+      '  eqeqeq',
+      'Rules with other options:',
+      '  max-params: [3] -> [4]',
+      '',
+    ].join('\n'),
+  );
 });

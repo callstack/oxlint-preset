@@ -24,7 +24,7 @@ The skill works for projects with no linter, with ESLint, or with other Oxlint r
 2. **Second pull request:** adds a CI check that fails if a count in the baseline increases.
 3. **Later pull requests:** repair the old reports. A small repository needs a few, by topic. A large one needs one for each rule. Start with the rules that find bugs.
 
-You do not have to repair everything. Stop when a repair costs more than it gives. If you have only a few reports at the start, repair them immediately. You then do not need a baseline.
+You do not have to repair everything. Stop when a repair costs more than it gives. If you have only a few simple reports at the start, the agent repairs them immediately. You then do not need a baseline.
 
 ## Decide if you want the comment rule
 
@@ -44,6 +44,7 @@ The cost is that the rule also reports comments that explain a real constraint. 
 ## Limits of the baseline
 
 - The baseline contains only counts. Lint does not see a new report that replaces an old one of the same rule in the same file.
+- The counts depend on the installed types. If a CI job runs lint with other dependency versions, such as a nightly job, lint can fail there. Run lint only with the locked versions.
 - The baseline commands work in Oxlint 1.99, but [they are not stable or documented yet](https://github.com/oxc-project/oxc/issues/28275).
 
 If your team needs stable tools, do not use a baseline. Turn off each rule that fails, then turn on one rule at a time and repair its reports. Until you turn on a rule, agents can break it in new code.
