@@ -152,16 +152,15 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. You do not have to repair them all at once:
+Expect many reports at first. You do not have to repair them all at once. Record them in a baseline, so that lint fails only when a file gets more reports of a rule. Then repair the old reports in small pull requests.
 
-1. Run `npx oxlint --fix`, and commit the result.
-2. Record the other reports in a baseline with `npx oxlint --suppress-all`. Lint then detects an increase in the reports of a rule in a file.
-3. Tell your agents not to add reports to the baseline, and check this in CI.
-4. Repair the old reports in small pull requests, by rule or by topic.
+This repository has a skill that does this work with your agent:
 
-The baseline commands of Oxlint are not stable yet. If your team needs stable tools, turn off each rule that fails, and turn on one rule at a time.
+```sh
+npx skills add callstack/oxlint-preset
+```
 
-[Adopt a preset in an existing project](docs/adoption.md) explains both methods. It covers projects with no linter, with ESLint, and with other Oxlint rules, and it has prompts for your agent.
+[Adopt a preset in an existing project](docs/adoption.md) explains what to expect, what to decide and what to review.
 
 ## Known limits
 
