@@ -1,13 +1,22 @@
 # Adopt a preset in an existing project
 
-A strict preset reports many problems in existing code. In React Native Testing Library, the `react-native` preset gives 570 reports in 110 files. You do not have to repair them all before you start.
+A strict preset reports many problems in existing code. You do not have to repair them all before you start.
 
-The recommended method has two parts:
+We recommend this method:
 
-- **New code follows all rules from the first day.** You record the old reports in a baseline, and lint fails only for new ones. This matters for agents, because they copy the code around them and act on each error.
-- **Old code improves in small steps.** Each pull request repairs one rule, so that you can review it.
+- **Enable all rules immediately.** Record the existing reports in a baseline, so that lint detects an increase in the reports of a rule in a file. This matters for agents, because they copy the code around them and act on each error.
+- **Improve old code in small steps.** Each pull request repairs one rule, so that you can review it.
 
-Do not turn on only a part of the rules at first. Until you turn on the rest, agents add more code that you must repair later.
+> [!IMPORTANT]
+> The baseline commands work in Oxlint 1.99, but they are not stable yet. `oxlint --help` does not list them, and [the Oxlint team plans to stabilize and document them](https://github.com/oxc-project/oxc/issues/28275). If your team needs stable tools, use the [method without a baseline](#without-a-baseline).
+
+The work has three parts:
+
+| Pull request | Steps                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| First        | [Steps 1 to 5](#1-install-the-preset), with one commit for each step. Lint passes at the end. |
+| Second       | [Step 6](#6-check-the-baseline-in-ci), after the first pull request is merged.                |
+| Later        | [Step 7](#7-repair-one-rule-at-a-time), with one pull request for each rule.                  |
 
 ## 1. Install the preset
 
@@ -49,7 +58,7 @@ For example, `test-renderer` had 139 active rules of its own, and the `node` pre
 
 ## 2. Apply the automatic fixes
 
-Run `npx oxlint --fix`, then your formatter, type check and tests. Commit the result as a separate pull request, so that the reviewer sees only mechanical changes.
+Run `npx oxlint --fix`, then your formatter, type check and tests. Commit the result separately, so that the reviewer can see which changes are mechanical. Lint can still fail after this commit. It must pass after step 4.
 
 If `lib` in your `tsconfig.json` is older than ES2022, first read the note about automatic fixes in [Known limits](../README.md#known-limits). Do not use `--fix-suggestions` or `--fix-dangerously` for this step, because they can change what the code does.
 
@@ -79,20 +88,17 @@ The first command writes `oxlint-suppressions.json`, with the number of reports 
 
 From now on:
 
-| Event                                       | Result                                                                                                |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| A file gets one more report of a rule       | Lint fails, and shows all reports of this rule in the file.                                           |
-| You repair an old report                    | Lint fails until you run `npx oxlint --prune-suppressions`. Commit the smaller file.                  |
-| You rename a file                           | Lint fails, because the baseline has the old path. Run `--suppress-all`, then `--prune-suppressions`. |
-| An old report is replaced by a new one      | Lint passes, because the baseline contains only numbers.                                              |
-| You update the preset, and it has new rules | Lint fails. Repair the reports, or run `--suppress-all` in the pull request of the update.            |
+| Event                                                              | Result                                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| A file gets one more report of a rule                              | Lint fails, and shows all reports of this rule in the file.                                       |
+| You repair an old report                                           | Lint fails until you run `npx oxlint --prune-suppressions`. Commit the smaller file.              |
+| You rename a file                                                  | Lint fails, because the baseline has the old path. Change the path in `oxlint-suppressions.json`. |
+| A new report replaces an old one of the same rule in the same file | Lint passes, because the baseline contains only numbers. Only a review can find this.             |
+| You update the preset, and it has new rules                        | Lint fails. Repair the reports, or run `--suppress-all` in the pull request of the update.        |
 
 Always run Oxlint from the folder that contains the baseline. Oxlint does not find the file from other folders.
 
-> [!NOTE]
-> Oxlint 1.99 supports these commands, but `oxlint --help` does not list them, and [the Oxlint team plans to stabilize and document them](https://github.com/oxc-project/oxc/issues/28275). If you do not want to depend on them, use the [method without a baseline](#without-a-baseline).
-
-## 5. Protect the baseline from agents
+## 5. Tell agents not to change the baseline
 
 When a new report appears, Oxlint prints this advice:
 
@@ -105,62 +111,100 @@ An agent can follow it, and hide its own mistakes. Tell your agents not to do th
 ```md
 ## Lint
 
-- Run `npx oxlint` from the repository root before you finish a task. Repair all reports.
-- Do not run `oxlint --suppress-all`, although Oxlint suggests it. Do not add entries to `oxlint-suppressions.json`.
-- After you repair old reports, run `npx oxlint --prune-suppressions`.
+- Before you finish a task, run `npx oxlint` from the repository root. Repair all new reports.
+- Do not run `oxlint --suppress-all`, although Oxlint suggests it. Do not add entries to `oxlint-suppressions.json`, and do not increase its numbers.
+- If you repair old reports, run `npx oxlint --prune-suppressions`, then run `npx oxlint` again.
+- If you rename a file, change its path in `oxlint-suppressions.json`.
 - Do not turn off rules, and do not add disable comments. If a rule is wrong for the code, stop and explain why.
 - Do not delete a comment only to pass lint. First move its information to a name, a type or a test. If this is not possible, ask.
 ```
 
-Instructions are not a guarantee, so also check this in CI. This script fails if the number of reports of a rule increases:
+## 6. Check the baseline in CI
+
+Agents do not always obey instructions, so also check the baseline in CI. Do this in a second pull request, because the script compares the baseline with the one on `main`.
+
+Save this script as `scripts/check-baseline.mjs`. It fails if the number of reports of a rule increases in a file. It follows files that Git sees as renamed.
 
 ```js
-// scripts/check-baseline.mjs
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 const file = 'oxlint-suppressions.json';
 const base = process.argv[2] ?? 'origin/main';
 
-function countByRule(json) {
-  const totals = {};
-  for (const rules of Object.values(JSON.parse(json))) {
-    for (const [rule, { count }] of Object.entries(rules)) {
-      totals[rule] = (totals[rule] ?? 0) + count;
-    }
-  }
-  return totals;
+function git(...args) {
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8' });
 }
 
-const before = countByRule(execFileSync('git', ['show', `${base}:${file}`], { encoding: 'utf8' }));
-const after = countByRule(existsSync(file) ? readFileSync(file, 'utf8') : '{}');
-const grown = Object.keys(after).filter((rule) => after[rule] > (before[rule] ?? 0));
+const before = JSON.parse(git('show', `${base}:./${file}`));
+const after = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 
-if (grown.length > 0) {
-  throw new Error(`The baseline grew for: ${grown.join(', ')}. Repair the code instead.`);
+const oldPaths = new Map();
+const renames = git('diff', '--name-status', '--relative', '--diff-filter=R', '-M', base);
+for (const line of renames.split('\n')) {
+  const [, oldPath, newPath] = line.split('\t');
+  oldPaths.set(newPath, oldPath);
+}
+
+const increases = [];
+for (const [path, rules] of Object.entries(after)) {
+  const oldRules = before[oldPaths.get(path) ?? path] ?? {};
+  for (const [rule, { count }] of Object.entries(rules)) {
+    const oldCount = oldRules[rule]?.count ?? 0;
+    if (count > oldCount) {
+      increases.push([path, rule, 'from', oldCount, 'to', count].join(' '));
+    }
+  }
+}
+
+if (increases.length > 0) {
+  throw new Error(`The baseline increased. Repair the code instead.\n${increases.join('\n')}`);
 }
 ```
 
-Add the script after the baseline is on `main`, and run it only for pull requests. CI must fetch `main` first, for example with `git fetch --depth=1 origin main`. A preset update that adds rules needs an exception from a reviewer. Reviewers must also look at changes to `oxlint.config.ts` and new disable comments.
+Run it for pull requests, in the folder that contains the baseline. In GitHub Actions:
 
-## 6. Repair one rule at a time
+```yaml
+- if: github.event_name == 'pull_request'
+  run: |
+    git fetch --depth=1 origin main:refs/remotes/origin/main
+    node scripts/check-baseline.mjs
+```
+
+A reviewer must make an exception in two cases: a preset update that adds rules, and old code that moves to another file. Reviewers must also look at changes to `oxlint.config.ts` and at new disable comments.
+
+## 7. Repair one rule at a time
 
 Use one pull request for each rule. If a rule has many reports, use one pull request for each folder.
 
-1. Remove the rule from the baseline, so that lint reports it again. For example, for `eqeqeq`:
+1. Remove the rule from the baseline, so that lint reports it again. Save this script as `scripts/unsuppress.mjs`. It takes the rule, and an optional folder:
 
-   ```sh
-   node -e '
-   const fs = require("node:fs");
-   const file = "oxlint-suppressions.json";
-   const baseline = JSON.parse(fs.readFileSync(file, "utf8"));
-   for (const rules of Object.values(baseline)) delete rules[process.argv[1]];
-   fs.writeFileSync(file, JSON.stringify(baseline, null, 2) + "\n");
-   ' eqeqeq
+   ```js
+   import { readFileSync, writeFileSync } from 'node:fs';
+
+   const file = 'oxlint-suppressions.json';
+   const [rule, folder = ''] = process.argv.slice(2);
+   const baseline = JSON.parse(readFileSync(file, 'utf8'));
+
+   for (const [path, rules] of Object.entries(baseline)) {
+     if (path.startsWith(folder)) {
+       delete rules[rule];
+     }
+   }
+
+   writeFileSync(file, `${JSON.stringify(baseline, null, 2)}\n`);
    ```
 
-2. Repair the reports until `npx oxlint` passes. Run the tests.
-3. Run `npx oxlint --prune-suppressions`, because a repair can also remove reports of other rules.
+   Use the rule name from the baseline, and end the folder with `/`:
+
+   ```sh
+   node scripts/unsuppress.mjs typescript/no-explicit-any
+   node scripts/unsuppress.mjs typescript/no-explicit-any src/cart/
+   ```
+
+2. Repair the reports of this rule, until `npx oxlint` does not show them. Lint can still fail, because a repair can also remove old reports of other rules.
+3. Run `npx oxlint --prune-suppressions`.
+4. Run `npx oxlint` again. It must pass now. Then run the type check and the tests.
 
 Start with the rules that find real bugs:
 
@@ -173,34 +217,49 @@ Start with the rules that find real bugs:
 | 5     | Size and complexity | `max-lines`, `complexity`, `max-params`                               | Repair them when you change the file for another reason.                             |
 | 6     | Comments            | `no-excuses/no-comments`                                              | Read each deleted comment. Some explain a real constraint, and an agent can lose it. |
 
-You do not have to reach zero. The baseline already protects new code, so stop when a repair costs more than it gives.
+You do not have to reach zero. The baseline already limits new reports, so stop when a repair costs more than it gives.
 
 If the repairs of a rule make your code worse, [turn the rule off](../README.md#change-a-rule) and write the reason in the commit message.
 
 ## Without a baseline
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
-2. Turn on one rule, repair its reports, and commit. Repeat this for each rule, in the order of [step 6](#6-repair-one-rule-at-a-time).
+2. Turn on one rule, repair its reports, and commit. Repeat this for each rule, in the order of [step 7](#7-repair-one-rule-at-a-time).
 
 This method uses only documented features of Oxlint. Its disadvantage is that agents can break a rule in new code until you turn the rule on.
 
 ## Let an agent do it
 
-Give this prompt to your agent, in a clean branch:
+Use a separate prompt for each part. For the first pull request:
 
 ```text
 Adopt @callstack/oxlint-preset in this repository. Follow
 https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
 
 Find out if the project has no linter, ESLint, or another Oxlint configuration,
-and choose the preset that fits the stack. Do steps 1 to 5, with one commit for
-each step. Run the type check and the tests after step 2.
+and choose the preset that fits the stack. Do only steps 1 to 5, on one branch,
+with one commit for each step. Run the type check and the tests after step 2.
+Lint must pass after step 4.
 
-Do not start step 6. Do not turn off rules without my approval.
+Do not turn off rules without my approval.
 At the end, tell me:
 - the rules that the project had before and does not have now
 - the number of reports in the baseline for each rule
 - the rules that you recommend to repair first, or to turn off, with reasons
 ```
 
-Then ask for one rule at a time: "Do step 6 of the adoption guide for `no-floating-promises`."
+After you merge it:
+
+```text
+Do step 6 of https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
+on a new branch from main. Show that the check fails when a count in the baseline
+increases, and that it passes without a change.
+```
+
+Then, for each rule:
+
+```text
+Do step 7 of https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
+for typescript/no-floating-promises. Repair only this rule. If a repair changes
+what the code does, tell me.
+```
