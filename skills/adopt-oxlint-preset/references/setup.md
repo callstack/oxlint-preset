@@ -73,7 +73,7 @@ Check that `.gitignore` contains `node_modules` and the build folders, because O
 ## Reports outside the baseline
 
 - **Unused disable comments:** `oxlint --fix` removes most unused `oxlint-disable` comments. Remove the others by hand, also `eslint-disable` comments that remain. If a comment names several rules, remove only the unused names.
-- **Type errors,** such as `typescript(TS2304)`: repair real errors. They are false if a file belongs to another `tsconfig`, or if it imports build output that does not exist. If CI already runs `tsc`, set `options: { typeCheck: false }`.
+- **Type errors,** such as `typescript(TS2304)`: repair real errors. They are false if a file belongs to another `tsconfig`, or if it imports build output that does not exist. If CI already runs `tsc`, and lint reports false type errors, set `options: { typeCheck: false }`.
 - **Files that need build output or another `tsconfig`:** rules that use types can still give false reports there, such as `no-unsafe-call`. Add files that only re-export build output to `ignorePatterns`. For other files, tell the user in the report, and do not repair these reports.
 
 ## The comment question
