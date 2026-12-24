@@ -38,7 +38,10 @@ Frequent cases:
 - **Tests that pass a wrong value on purpose:** use `// @ts-expect-error -- <reason>`, not a chain of assertions. List it as a disable comment.
 - **Console output:** delete output only if it is clearly for debugging, and list it in the report. Keep output that a user or operator needs. For command-line scripts, ask the user to permit `no-console` in that folder.
 
-If a rule needs a disable comment for most of its reports in source files, do not repair it. Restore its entries in `oxlint-suppressions.json` from Git, and recommend to turn the rule off.
+If a rule needs a disable comment for most of its reports in source files, do not repair it:
+
+- **With a committed baseline:** restore the entries of the rule in `oxlint-suppressions.json` from Git, and recommend to turn the rule off.
+- **Without a committed baseline,** as in the first adoption: ask the user to turn the rule off, or to record a baseline.
 
 ## Order
 

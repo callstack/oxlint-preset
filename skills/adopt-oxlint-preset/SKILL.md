@@ -50,7 +50,7 @@ Follow [repair](references/repair.md).
 
 Put this in the pull request description, and give the user a short summary. Leave out the items that do not apply to the part that you did:
 
-- The rules that the project had before and does not have now, the rules with other options, and the ones that you recommend to add again.
+- The rules that the project had before and does not have now, the rules that are weaker (lower severity or fewer files), the rules with other options, and the ones that you recommend to add again.
 - The rules that are off, with the reason.
 - The number of reports in the baseline for each rule, or that there is no baseline.
 - Each new disable comment, with its reason.

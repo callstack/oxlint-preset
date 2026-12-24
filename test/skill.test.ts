@@ -99,27 +99,71 @@ test('unsuppress removes rules from the repository or from one folder', (context
   assert.deepEqual(unsuppress(cwd, 'eqeqeq,max-params'), { 'src/b.ts': {}, 'src/cart/a.ts': {} });
 });
 
-test('compare-rules lists lost rules and changed options', (context) => {
+function compareRules(context: TestContext, before: object, after: object) {
   const cwd = createProject(context);
+  writeFileSync(path.join(cwd, 'before.json'), JSON.stringify(before));
+  writeFileSync(path.join(cwd, 'after.json'), JSON.stringify(after));
+  const { stdout } = run(cwd, 'node', [`${scripts}compare-rules.mjs`, 'before.json', 'after.json']);
+  const [lost, weaker, changed] = stdout
+    .trimEnd()
+    .split(/^Rules .*:\n/mu)
+    .slice(1)
+    .map((section) => section.trim().split(/\n\s*/u));
+  return { lost, weaker, changed };
+}
+
+test('compare-rules lists lost rules and changed options', (context) => {
   const before = {
-    rules: { eqeqeq: 'error', '@typescript-eslint/no-namespace': 'error', 'no-var': 'off' },
-    overrides: [{ rules: { 'max-params': ['error', 3], 'no-alert': 'warn' } }],
+    rules: { eqeqeq: 'deny', '@typescript-eslint/no-namespace': 'error', 'no-var': 'off' },
+    overrides: [{ files: ['src/**'], rules: { 'max-params': ['error', 3], 'no-alert': 'warn' } }],
   };
   const after = {
     rules: { 'max-params': ['error', 4], 'typescript/no-namespace': 'error' },
-    overrides: [{ rules: { 'eslint/no-alert': 'error' } }],
+    overrides: [{ files: ['src/**'], rules: { 'eslint/no-alert': 'error' } }],
   };
-  writeFileSync(path.join(cwd, 'before.json'), JSON.stringify(before));
-  writeFileSync(path.join(cwd, 'after.json'), JSON.stringify(after));
-  const args = [`${scripts}compare-rules.mjs`, 'before.json', 'after.json'];
-  assert.equal(
-    run(cwd, 'node', args).stdout,
-    [
-      'Rules that are no longer active:',
-      '  eqeqeq',
-      'Rules with other options:',
-      '  max-params: [3] -> [4]',
-      '',
-    ].join('\n'),
+  assert.deepEqual(compareRules(context, before, after), {
+    lost: ['eqeqeq'],
+    weaker: ['none'],
+    changed: ['max-params: [3] -> [4] in src/**'],
+  });
+});
+
+test('compare-rules lists rules with a lower severity', (context) => {
+  const result = compareRules(
+    context,
+    { rules: { eqeqeq: 'deny' } },
+    { rules: { eqeqeq: 'warn' } },
   );
+  assert.deepEqual(result, {
+    lost: ['none'],
+    weaker: ['eqeqeq: error -> warning in all files'],
+    changed: ['none'],
+  });
+});
+
+test('compare-rules lists rules that are active in fewer files', (context) => {
+  const everywhere = { rules: { eqeqeq: 'deny' } };
+  const onlyTests = { overrides: [{ files: ['tests/*.js'], rules: { eqeqeq: 'deny' } }] };
+  const notInTests = {
+    ...everywhere,
+    overrides: [{ files: ['tests/*.js'], excludeFiles: ['tests/a.js'], rules: { eqeqeq: 'off' } }],
+  };
+  assert.deepEqual(compareRules(context, everywhere, onlyTests).weaker, [
+    'eqeqeq: error -> off in all files',
+  ]);
+  assert.deepEqual(compareRules(context, everywhere, notInTests).weaker, [
+    'eqeqeq: error -> off in tests/*.js, except tests/a.js',
+  ]);
+  assert.deepEqual(compareRules(context, notInTests, everywhere).weaker, ['none']);
+});
+
+test('compare-rules lists a new override that turns off an old override', (context) => {
+  const typescript = { files: ['**/*.ts'], rules: { eqeqeq: 'deny' } };
+  const buildScripts = { files: ['scripts/**'], rules: { eqeqeq: 'off' } };
+  const result = compareRules(
+    context,
+    { overrides: [typescript] },
+    { overrides: [typescript, buildScripts] },
+  );
+  assert.deepEqual(result.weaker, ['eqeqeq: error -> off in scripts/**']);
 });
