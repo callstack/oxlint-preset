@@ -7,12 +7,21 @@ const SHORT_HEX = /^0x[\da-f]{1,6}$/iu;
 const SUBSCRIBE = /^addOn\w+Listener$/u;
 const PUBLIC_KEY = 'NITRO_PUBLIC_';
 
-const rule = (message: string, create: (report: (node: Node) => void) => Visitor) => ({
+type Create = (report: (node: Node) => void) => Visitor;
+
+const usesNitroUi = ({ sourceCode }: Context) =>
+  sourceCode.ast.body.some(
+    (node) => node.type === 'ImportDeclaration' && node.source.value.startsWith('nitro-ui-'),
+  );
+
+const rule = (message: string, create: Create, isActive = usesNitroUi) => ({
   meta: { messages: { found: message } },
   create: (context: Context) =>
-    create((node) => {
-      context.report({ messageId: 'found', node });
-    }),
+    isActive(context)
+      ? create((node) => {
+          context.report({ messageId: 'found', node });
+        })
+      : {},
 });
 
 const nameOf = (node: Node) => {
@@ -74,6 +83,7 @@ const plugin: Plugin = {
           }
         },
       }),
+      () => true,
     ),
     'no-ios-symbol-on-android': rule(
       'Android throws for an SF Symbol. Use `Platform.select` with a Material Symbol or an image for Android, or move the code to an `.ios.tsx` file.',

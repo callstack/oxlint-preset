@@ -24,7 +24,6 @@ const HIDDEN_TYPES = [
   'quality/no-unsafe-dictionary-type',
   'quality/no-widen-then-assert',
   'typescript/no-empty-object-type',
-  'typescript/no-invalid-void-type',
   'typescript/no-unsafe-declaration-merging',
   'typescript/no-unsafe-function-type',
   'typescript/no-wrapper-object-types',
@@ -116,11 +115,13 @@ const BUGS = [
   'no-nonoctal-decimal-escape',
   'no-prototype-builtins',
   'no-regex-spaces',
+  'no-return-assign',
   'no-self-assign',
   'no-self-compare',
   'no-shadow-restricted-names',
   'no-sparse-arrays',
   'no-unexpected-multiline',
+  'no-unreachable',
   'no-unsafe-optional-chaining',
   'no-useless-backreference',
   'oxc/approx-constant',
@@ -170,7 +171,6 @@ const COMPILER_ERRORS = [
   'no-setter-return',
   'no-this-before-super',
   'no-undef',
-  'no-unreachable',
   'no-unsafe-negation',
   'no-with',
 ];
@@ -229,8 +229,9 @@ const WEAK_TESTS = [
 const ASSERTIONS = ['expect', 'expect*', 'assert', 'assert*', 'assert.*', 't.assert.*'];
 
 const RELAXED_IN_TESTS = [
-  ...TYPE_ESCAPES,
+  ...UNSAFE_VALUES,
   'max-lines',
+  'typescript/no-non-null-assertion',
   'typescript/no-unnecessary-type-assertion',
   'typescript/no-unsafe-class-instance-assignment',
   'typescript/unbound-method',
@@ -238,7 +239,7 @@ const RELAXED_IN_TESTS = [
 
 const config: Preset = {
   categories: { correctness: 'off' },
-  env: { browser: true, builtin: true, es2024: true, node: true },
+  env: { builtin: true, es2024: true, node: true },
   jsPlugins: [
     { name: 'quality', specifier: import.meta.resolve('@nkzw/oxlint-config/quality/index.js') },
     { name: 'no-excuses', specifier: import.meta.resolve('oxlint-plugin-no-excuses') },
@@ -258,6 +259,7 @@ const config: Preset = {
       },
     },
     { files: JS, rules: setAll(UNSAFE_VALUES, 'off') },
+    { files: ['**/*.{cjs,cts}'], rules: { 'typescript/no-require-imports': 'off' } },
     {
       files: TESTS,
       rules: {
@@ -307,7 +309,7 @@ const config: Preset = {
         argsIgnorePattern: '^_',
         varsIgnorePattern: '^_',
         caughtErrorsIgnorePattern: '^_',
-        fix: { imports: 'safe-fix', variables: 'off' },
+        fix: { imports: 'suggestion', variables: 'off' },
       },
     ],
     'no-warning-comments': ['error', { terms: ['@nocommit'] }],
@@ -334,7 +336,7 @@ const config: Preset = {
         allowAny: false,
         allowBoolean: false,
         allowNullish: false,
-        allowNumberAndString: true,
+        allowNumberAndString: false,
         allowRegExp: false,
       },
     ],
@@ -352,7 +354,7 @@ const config: Preset = {
     'typescript/return-await': ['error', 'error-handling-correctness-only'],
     'typescript/switch-exhaustiveness-check': [
       'error',
-      { allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: true },
+      { allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: false },
     ],
 
     complexity: ['error', { max: 15 }],

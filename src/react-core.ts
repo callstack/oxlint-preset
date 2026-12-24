@@ -1,5 +1,5 @@
 import node from './node.ts';
-import { layer, onlyInUi, setAll, TESTS } from './shared.ts';
+import { layer, setAll, TESTS } from './shared.ts';
 
 const HOOKS = [
   '@nkzw/require-use-effect-arguments',
@@ -58,10 +58,9 @@ export default layer(node, {
     { name: '@nkzw', specifier: import.meta.resolve('@nkzw/eslint-plugin') },
     { name: 'react-doctor', specifier: import.meta.resolve('oxlint-plugin-react-doctor') },
   ],
-  overrides: [onlyInUi(EFFECTS), { files: TESTS, rules: setAll([...COMPILER, ...EFFECTS], 'off') }],
+  overrides: [{ files: TESTS, rules: setAll([...COMPILER, ...EFFECTS], 'off') }],
   plugins: ['react'],
   rules: {
     ...setAll([...HOOKS, ...COMPILER, ...COMPONENTS, ...EFFECTS], 'error'),
-    'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
   },
 });

@@ -1,5 +1,5 @@
 import core from './react-core.ts';
-import { layer, setAll, TESTS } from './shared.ts';
+import { layer, MOBILE_GLOBALS, setAll, TESTS } from './shared.ts';
 
 const NITRO_UI = [
   'nitro-ui/no-dynamic-public-env',
@@ -40,6 +40,7 @@ export default layer(core, {
     },
   ],
   overrides: [
+    MOBILE_GLOBALS,
     { files: ['**/*.ios.*'], rules: { 'nitro-ui/no-ios-symbol-on-android': 'off' } },
     {
       files: TESTS,

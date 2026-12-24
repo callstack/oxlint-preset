@@ -11,10 +11,24 @@ We tested the presets on Callstack code, and turned off the rules that gave fals
 | `no-unnecessary-condition`      | TypeScript does not see that a callback changes a variable. In React Native Testing Library, the rule reports `while (!finished)` in `waitFor`. A "repair" can break the code.                            |
 | `prefer-at`                     | Its automatic fix changes `items[items.length - 1]` to `items.at(-1)`. This adds `undefined` to the type if `noUncheckedIndexedAccess` is off. It also needs `lib` ES2022. Both can break the type check. |
 | `require-await`                 | An agent can add a useless `await` to satisfy it. If the agent removes `async` instead, a rejected promise becomes an immediate throw.                                                                    |
+| `no-invalid-void-type`          | It reports `Promise.withResolvers<void>()`, which is correct. No option permits it. This was about two of three reports on agent-device.                                                                  |
 | `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                                              |
 | `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                                                         |
 
-In tests, the rules for type escapes, unbound methods, class instances, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
+In tests, the rules for unsafe `any` values, type assertions, non-null assertions, unbound methods, class instances, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
+
+We also tested these rules, and did not add them:
+
+| Rule                                                         | Reason                                                                                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `strict-boolean-expressions`                                 | It gives 5,067 reports on agent-device.                                                                    |
+| `no-confusing-void-expression`                               | It gives 1,225 reports on Jellify, mostly for short event handlers.                                        |
+| `no-template-curly-in-string`                                | Reports on agent-device are false: the text is a script template.                                          |
+| `no-unmodified-loop-condition`                               | It reports the correct loop `while (!finished)` in React Native Testing Library.                           |
+| `no-promise-executor-return`                                 | It reports `new Promise((resolve) => setTimeout(resolve, 10))`, which is harmless.                         |
+| `no-redeclare` in TypeScript files                           | It reports a constant and a type with the same name. TypeScript finds the other cases, and `no-var` is on. |
+| `ignoreVoid: false` for `no-floating-promises`               | `void` shows that a promise is not awaited on purpose. Without it, agent-device has 238 more reports.      |
+| `allowThrowingAny: false` for `prefer-promise-reject-errors` | It reports `reject(signal.reason)`, which is correct.                                                      |
 
 ## Overloads
 

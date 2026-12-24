@@ -1,5 +1,5 @@
 import core from './react-core.ts';
-import { layer, onlyInUi, setAll, TESTS } from './shared.ts';
+import { layer, MOBILE_GLOBALS, setAll, TESTS } from './shared.ts';
 
 const REACT_NATIVE = [
   'rn-list-data-mapped',
@@ -41,7 +41,12 @@ export default layer(core, {
     },
   ],
   overrides: [
-    onlyInUi([...REACT_NATIVE, ...ACCESSIBILITY, ...STYLES]),
+    MOBILE_GLOBALS,
+    {
+      files: ['**/*.{ts,mts,cts}'],
+      excludeFiles: ['**/*{S,s}tyles.*'],
+      rules: setAll([...STYLES, 'react-doctor/rn-no-dimensions-get'], 'off'),
+    },
     {
       files: TESTS,
       rules: setAll([...ACCESSIBILITY, ...STYLES, 'react-doctor/rn-no-raw-text'], 'off'),

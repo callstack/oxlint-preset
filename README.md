@@ -32,7 +32,7 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 | Preset         | Use it for                                    | Active rules |
 | -------------- | --------------------------------------------- | ------------ |
 | `node`         | TypeScript and Node.js                        | 206          |
-| `react`        | React on the web                              | 258          |
+| `react`        | React on the web                              | 265          |
 | `nitro-ui`     | NitroUI apps, without rules for HTML          | 254          |
 | `react-native` | React Native and Expo, without rules for HTML | 271          |
 
@@ -88,7 +88,7 @@ The `nitro-ui` preset adds rules for mistakes that TypeScript does not find:
 | An SF Symbol crashes on Android                      | `nitro-ui/no-ios-symbol-on-android`        |
 | Code imports a React Native package                  | `no-restricted-imports`                    |
 
-Type rules are less strict in tests. [Rule choices](docs/rule-choices.md) explains which rules are off, and why.
+Some type rules are off in tests, but `any` is an error there too. [Rule choices](docs/rule-choices.md) explains which rules are off, and why.
 
 ## Change a rule
 
@@ -155,7 +155,7 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library has 544 in 199 files, and 284 of them are comments.
+Expect many reports at first. React Native Testing Library has 563 in 199 files, and 284 of them are comments.
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
 2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.
@@ -163,11 +163,12 @@ Expect many reports at first. React Native Testing Library has 544 in 199 files,
 
 ## Known limits
 
-- React and React Native rules from JS plugins do not run on plain `.ts` files, except `use*.ts` and `*styles.ts`. This keeps large repositories fast.
+- The rules for React Native styles and `rn-no-dimensions-get` do not run on plain `.ts` files, except `*styles.ts`. This keeps large repositories fast.
+- The React Native rules expect React Native 0.76 or later with the New Architecture, and Reanimated 4. If your versions are older, turn off `react-doctor/rn-no-legacy-shadow-styles` and `react-doctor/rn-reanimated-4-no-removed-api`.
+- The `nitro-ui/*` rules, except `no-dynamic-public-env`, run only in files that import a `nitro-ui-*` package. For example, they do not see a file that contains only colors.
 - `react/refs` reports the builder API of `react-native-gesture-handler`.
 - The automatic fixes of `prefer-string-replace-all` and `prefer-object-has-own` need `lib` ES2022 or later in `tsconfig.json`. If your `lib` is older, turn these rules off before you run `oxlint --fix`.
 - Oxlint has no `import/no-extraneous-dependencies` rule, which the Callstack ESLint preset uses.
-- `no-invalid-void-type` reports `Promise.withResolvers<void>()`, although this code is correct. No option permits it.
 - Oxlint JS plugins are in alpha, so a new Oxlint version can break a plugin.
 
 ## Credits

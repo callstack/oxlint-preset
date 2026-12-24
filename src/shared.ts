@@ -6,9 +6,11 @@ type Layered = 'jsPlugins' | 'overrides' | 'plugins' | 'rules';
 
 export type Preset = OxlintConfig & Required<Pick<OxlintConfig, 'env' | Layered>>;
 
+const EXTENSIONS = '{js,jsx,ts,tsx,mjs,mts,cjs,cts}';
 export const TESTS = [
-  '**/*.{test,spec,harness}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
-  '**/__tests__/**/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
+  `**/*.{test,spec,harness}.${EXTENSIONS}`,
+  `**/*.{test,spec,harness}.{android,ios,native,web}.${EXTENSIONS}`,
+  `**/{__tests__,test,tests}/**/*.${EXTENSIONS}`,
 ];
 export const TS = ['**/*.{ts,tsx,mts,cts}'];
 export const JS = ['**/*.{js,jsx,mjs,cjs}'];
@@ -27,8 +29,15 @@ export const layer = (
   rules: { ...parent.rules, ...rules },
 });
 
-export const onlyInUi = (rules: Array<string>): Override => ({
-  files: ['**/*.{ts,mts,cts}'],
-  excludeFiles: ['**/use*.ts', '**/*styles.ts'],
-  rules: setAll(rules, 'off'),
-});
+export const MOBILE_GLOBALS: Override = {
+  files: JS,
+  globals: {
+    __DEV__: 'readonly',
+    XMLHttpRequest: 'readonly',
+    alert: 'readonly',
+    cancelAnimationFrame: 'readonly',
+    localStorage: 'off',
+    requestAnimationFrame: 'readonly',
+    sessionStorage: 'off',
+  },
+};
