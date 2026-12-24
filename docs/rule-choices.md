@@ -15,7 +15,9 @@ We tested the presets on Callstack code, and turned off the rules that gave fals
 | `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                                              |
 | `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                                                         |
 
-In tests, the rules for unsafe `any` values, type assertions, non-null assertions, unbound methods, class instances, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
+In tests, the rules for unsafe use of `any` values (except calls), type assertions, non-null assertions, unbound methods, class instances, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
+
+`no-unsafe-member-access` is off in tests, because it reports normal assertions such as `expect(onPress.mock.calls[0][0])`. If the value is wrong, the test usually fails.
 
 We also tested these rules, and did not add them:
 
@@ -43,6 +45,8 @@ We also tested these rules, and did not add them:
 The `nitro-ui` preset uses the React rules, but not the HTML rules of `react`. The `nitro-ui/*` rules are in this package, in `src/nitro-ui-plugin.ts`. Each rule comes from the [NitroUI documentation](https://github.com/margelo/nitro-ui/tree/main/docs/content/docs) or source code.
 
 - `no-lost-subscription` permits `addOnClosedListener`, because the documentation uses it without cleanup for a window.
+- `no-lost-subscription` and `no-unstarted-animation` ignore objects that come from other imports, such as an analytics package.
+- `no-short-hex-color` reports only a color that reaches a JSX attribute of a UI component.
 - `no-ios-symbol-on-android` is off in `.ios.*` files.
 - `no-restricted-imports` has an explicit list. Some packages with a `react-native-` name support NitroUI, such as `react-native-quick-crypto`. `@react-navigation/core` also works.
 

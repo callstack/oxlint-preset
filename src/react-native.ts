@@ -1,5 +1,5 @@
 import core from './react-core.ts';
-import { layer, MOBILE_GLOBALS, setAll, TESTS } from './shared.ts';
+import { layer, mobileGlobals, setAll, TESTS } from './shared.ts';
 
 const REACT_NATIVE = [
   'rn-list-data-mapped',
@@ -41,10 +41,10 @@ export default layer(core, {
     },
   ],
   overrides: [
-    MOBILE_GLOBALS,
+    ...mobileGlobals.overrides,
     {
       files: ['**/*.{ts,mts,cts}'],
-      excludeFiles: ['**/*{S,s}tyles.*'],
+      excludeFiles: ['**/*{S,s}tyles.*', '**/use*.*'],
       rules: setAll([...STYLES, 'react-doctor/rn-no-dimensions-get'], 'off'),
     },
     {
@@ -53,6 +53,7 @@ export default layer(core, {
     },
   ],
   rules: {
+    ...mobileGlobals.rules,
     ...setAll([...REACT_NATIVE, ...ACCESSIBILITY, ...STYLES], 'error'),
     'typescript/no-require-imports': [
       'error',

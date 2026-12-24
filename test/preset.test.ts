@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-type Report = { diagnostics: Array<{ code?: string; filename: string; message: string }> };
+type Label = { span: { line: number } };
+type Diagnostic = { code?: string; filename: string; labels: Array<Label>; message: string };
+type Report = { diagnostics: Array<Diagnostic> };
 
 const diagnose = (name: string) => {
   const args = ['-c', `${root}test/fixtures/${name}.mjs`, '-f', 'json', 'src'];
@@ -171,17 +173,66 @@ test('the nitro-ui rules ignore code that does not import NitroUI', () => {
   assert.deepEqual(codesFor('nitro-ui', 'unrelated.ts'), []);
 });
 
+test('the nitro-ui rules ignore other libraries in a NitroUI file', () => {
+  const reports = diagnose('nitro-ui').filter(
+    ({ code, filename }) => filename.endsWith('mixed.tsx') && code?.startsWith('nitro-ui'),
+  );
+  const found = reports.map(({ code, labels }) => `${code ?? ''} ${labels[0]?.span.line ?? 0}`);
+  assert.deepEqual(
+    new Set(found),
+    new Set([
+      'nitro-ui(no-short-hex-color) 8',
+      'nitro-ui(no-short-hex-color) 25',
+      'nitro-ui(no-unstarted-animation) 19',
+    ]),
+  );
+});
+
+test('mobile code cannot use browser storage or Node.js globals', () => {
+  const restricted = (name: string, end: string) =>
+    codesFor(name, end).filter((code) => /no-restricted-globals|no-undef/u.test(code)).length;
+  for (const name of ['react-native', 'nitro-ui']) {
+    assert.equal(restricted(name, 'src/mobile.js'), 5);
+    assert.equal(restricted(name, 'src/mobile-typed.ts'), 5);
+    assert.equal(restricted(name, 'scripts/tool.js'), 0);
+    assert.equal(restricted(name, 'mobile.config.js'), 0);
+  }
+  assert.equal(restricted('node', 'src/mobile.js'), 0);
+});
+
+test('hooks cannot read the window size once', () => {
+  assert.ok(codesFor('react-native', 'useWidth.ts').includes('react-doctor(rn-no-dimensions-get)'));
+});
+
+test('tests cannot call untyped values', () => {
+  assert.ok(codesFor('node', 'unsafe.ts').includes('typescript(no-unsafe-member-access)'));
+  assert.deepEqual(codesFor('node', 'unsafe.test.ts'), ['typescript(no-unsafe-call)']);
+});
+
+test('an event handler can catch its errors', () => {
+  assert.deepEqual(codesFor('react', 'saved.tsx'), []);
+});
+
+test('react/refs reports the gesture-handler builder', () => {
+  assert.ok(codesFor('react-native', 'gesture.tsx').includes('react(refs)'));
+});
+
 test('the fix for an unused import keeps its side effects', () => {
   const directory = mkdtempSync(`${root}test/fixtures/fix-`);
   try {
     const file = `${directory}/order.ts`;
-    copyFileSync(`${root}test/fixtures/src/order.ts`, file);
-    spawnSync(
+    const source = readFileSync(`${root}test/fixtures/src/order.ts`, 'utf8');
+    writeFileSync(file, `${source}export const isReady = !!Boolean(total);\n`);
+    const { stdout } = spawnSync(
       `${root}node_modules/.bin/oxlint`,
-      ['-c', `${root}test/fixtures/node.mjs`, '--fix', file],
-      { cwd: `${root}test/fixtures` },
+      ['-c', `${root}test/fixtures/node.mjs`, '--fix', '-f', 'json', file],
+      { cwd: `${root}test/fixtures`, encoding: 'utf8' },
     );
-    assert.match(readFileSync(file, 'utf8'), /vendor-setup/u);
+    const { diagnostics } = JSON.parse(stdout) as Report;
+    const fixed = readFileSync(file, 'utf8');
+    assert.ok(diagnostics.some(({ code }) => code === 'eslint(no-unused-vars)'));
+    assert.match(fixed, /isReady = !!total;/u);
+    assert.match(fixed, /vendor-setup/u);
   } finally {
     rmSync(directory, { force: true, recursive: true });
   }

@@ -88,7 +88,7 @@ The `nitro-ui` preset adds rules for mistakes that TypeScript does not find:
 | An SF Symbol crashes on Android                      | `nitro-ui/no-ios-symbol-on-android`        |
 | Code imports a React Native package                  | `no-restricted-imports`                    |
 
-Some type rules are off in tests, but `any` is an error there too. [Rule choices](docs/rule-choices.md) explains which rules are off, and why.
+Some type rules are off in tests, but `any` and calls of untyped values are errors there too. [Rule choices](docs/rule-choices.md) explains which rules are off, and why.
 
 ## Change a rule
 
@@ -155,7 +155,7 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library has 563 in 199 files, and 284 of them are comments.
+Expect many reports at first. React Native Testing Library has 565 in 199 files, and 284 of them are comments.
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
 2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.
@@ -164,8 +164,11 @@ Expect many reports at first. React Native Testing Library has 563 in 199 files,
 ## Known limits
 
 - The rules for React Native styles and `rn-no-dimensions-get` do not run on plain `.ts` files, except `*styles.ts`. This keeps large repositories fast.
-- The React Native rules expect React Native 0.76 or later with the New Architecture, and Reanimated 4. If your versions are older, turn off `react-doctor/rn-no-legacy-shadow-styles` and `react-doctor/rn-reanimated-4-no-removed-api`.
-- The `nitro-ui/*` rules, except `no-dynamic-public-env`, run only in files that import a `nitro-ui-*` package. For example, they do not see a file that contains only colors.
+- `rn-no-legacy-shadow-styles` needs React Native 0.76 or later with the New Architecture. Turn it off for older versions.
+- `rn-reanimated-4-no-removed-api` needs Reanimated 4. Turn it off for Reanimated 3. The [compatibility table](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/) shows which React Native versions work with Reanimated 4.
+- The mobile presets report `Buffer`, `__dirname`, `__filename`, `localStorage` and `sessionStorage`, except in tests, `*.config.*`, `*.web.*` and `scripts` folders. In a repository that also has Node.js packages, use the `node` preset for them.
+- The `nitro-ui/*` rules, except `no-dynamic-public-env`, run only in files that import a `nitro-ui-*` package. They do not see a file that contains only colors, or a file that gets NitroUI components only from your own modules.
+- `void save()` satisfies the promise rules, but it does not handle an error. Write `save().catch(reportError)` if the error is important.
 - `react/refs` reports the builder API of `react-native-gesture-handler`.
 - The automatic fixes of `prefer-string-replace-all` and `prefer-object-has-own` need `lib` ES2022 or later in `tsconfig.json`. If your `lib` is older, turn these rules off before you run `oxlint --fix`.
 - Oxlint has no `import/no-extraneous-dependencies` rule, which the Callstack ESLint preset uses.

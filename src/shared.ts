@@ -29,15 +29,41 @@ export const layer = (
   rules: { ...parent.rules, ...rules },
 });
 
-export const MOBILE_GLOBALS: Override = {
-  files: JS,
-  globals: {
-    __DEV__: 'readonly',
-    XMLHttpRequest: 'readonly',
-    alert: 'readonly',
-    cancelAnimationFrame: 'readonly',
-    localStorage: 'off',
-    requestAnimationFrame: 'readonly',
-    sessionStorage: 'off',
-  },
+export const UNCLEAR_GLOBALS = [
+  'event',
+  'name',
+  'length',
+  'status',
+  'parent',
+  'top',
+  'self',
+  'find',
+  'close',
+  'open',
+];
+
+const NOT_ON_MOBILE = ['__dirname', '__filename', 'Buffer', 'localStorage', 'sessionStorage'].map(
+  (name) => ({ message: 'It does not exist in a mobile app.', name }),
+);
+
+const TOOLS = ['**/*.config.*', '**/.*rc.*', '**/scripts/**', '**/*.web.*'];
+
+export const mobileGlobals: { overrides: Array<Override>; rules: Rules } = {
+  overrides: [
+    {
+      files: JS,
+      globals: {
+        __DEV__: 'readonly',
+        XMLHttpRequest: 'readonly',
+        alert: 'readonly',
+        cancelAnimationFrame: 'readonly',
+        requestAnimationFrame: 'readonly',
+      },
+    },
+    {
+      files: [...TOOLS, ...TESTS],
+      rules: { 'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS] },
+    },
+  ],
+  rules: { 'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS, ...NOT_ON_MOBILE] },
 };

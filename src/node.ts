@@ -1,4 +1,4 @@
-import { JS, type Preset, setAll, TESTS, TS } from './shared.ts';
+import { JS, type Preset, setAll, TESTS, TS, UNCLEAR_GLOBALS } from './shared.ts';
 
 const UNSAFE_VALUES = [
   'typescript/no-unsafe-argument',
@@ -229,7 +229,7 @@ const WEAK_TESTS = [
 const ASSERTIONS = ['expect', 'expect*', 'assert', 'assert*', 'assert.*', 't.assert.*'];
 
 const RELAXED_IN_TESTS = [
-  ...UNSAFE_VALUES,
+  ...UNSAFE_VALUES.filter((rule) => rule !== 'typescript/no-unsafe-call'),
   'max-lines',
   'typescript/no-non-null-assertion',
   'typescript/no-unnecessary-type-assertion',
@@ -290,19 +290,7 @@ const config: Preset = {
 
     eqeqeq: ['error', 'always', { null: 'ignore' }],
     'no-excuses/no-comments': ['error', { jsdoc: 'exported' }],
-    'no-restricted-globals': [
-      'error',
-      'event',
-      'name',
-      'length',
-      'status',
-      'parent',
-      'top',
-      'self',
-      'find',
-      'close',
-      'open',
-    ],
+    'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS],
     'no-unused-vars': [
       'error',
       {
