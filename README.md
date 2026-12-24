@@ -2,6 +2,8 @@
 
 **Strict Oxlint presets for code that agents write.**
 
+This is the spiritual successor to [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack), for the era of agentic coding.
+
 Agents write code fast, and they repeat the same mistakes: type assertions, effects for derived state, comments that excuse unclear code. These [Oxlint](https://oxc.rs/docs/guide/usage/linter) presets report such mistakes as errors, so that the agent can repair them before you review the code.
 
 ```tsx
@@ -89,14 +91,37 @@ export default defineConfig({
 
 ### Comments
 
-[`no-excuses/no-comments`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses) permits JSDoc on exported items, license headers, and comments with a link to an issue, a pull request or an RFC. It also permits directives such as `@ts-expect-error` that give a reason.
+[`no-excuses/no-comments`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses) is on by default in all presets, also in tests. It reports comments, but it permits:
 
-A library can permit JSDoc only on its public API:
+- JSDoc on exported items.
+- Directives with a reason, such as `// @ts-expect-error: the types are wrong`.
+- Comments with a link to an issue, a pull request or an RFC.
+- License headers.
+
+To change it, set the rule in your configuration. For example, a library can permit JSDoc only on its public API:
 
 ```ts
 rules: {
   'no-excuses/no-comments': ['error', { jsdoc: 'public', entries: ['src/index.ts'] }],
 },
+```
+
+| Goal                                | Value of `no-excuses/no-comments`                           |
+| ----------------------------------- | ----------------------------------------------------------- |
+| Permit JSDoc on exports (default)   | `['error', { jsdoc: 'exported' }]`                          |
+| Permit JSDoc only on the public API | `['error', { jsdoc: 'public', entries: ['src/index.ts'] }]` |
+| Permit all JSDoc                    | `['error', { jsdoc: 'all' }]`                               |
+| Permit no JSDoc                     | `['error', { jsdoc: 'none' }]`                              |
+| Turn the rule off                   | `'off'`                                                     |
+
+Your options replace the options of the preset, so always set `jsdoc`. The plugin has [more options](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#options), for example for directives and links.
+
+To turn the rule off only in tests, use `overrides`:
+
+```ts
+overrides: [
+  { files: ['**/*.test.{ts,tsx}'], rules: { 'no-excuses/no-comments': 'off' } },
+],
 ```
 
 ## Add a preset to existing code
@@ -121,7 +146,7 @@ These presets are inspired by the work of other teams:
 
 - [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the starting point of our rule list, and of the principle "Error, Never Warn". We also use its custom `quality/*` rules directly.
 - [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) by Cloudflare is the source of our approach to type safety and to adoption one rule at a time.
-- [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the ESLint preset that Callstack projects use. Many React Native choices come from it.
+- [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the predecessor of these presets. Many React Native choices come from it.
 
 The presets also use rules from [`oxlint-plugin-no-excuses`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses), [`oxlint-plugin-react-doctor`](https://www.npmjs.com/package/oxlint-plugin-react-doctor), [`oxlint-plugin-react-native`](https://www.npmjs.com/package/oxlint-plugin-react-native), [`eslint-plugin-react-native-a11y`](https://www.npmjs.com/package/eslint-plugin-react-native-a11y) and [`eslint-plugin-no-only-tests`](https://www.npmjs.com/package/eslint-plugin-no-only-tests).
 
