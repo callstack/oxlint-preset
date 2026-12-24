@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
@@ -276,6 +276,36 @@ test('the nitro-ui rules report only the bad code', () => {
       'nitro-ui(no-unstarted-animation)': 1,
     },
   );
+});
+
+test('the copied accessibility rules report only the bad code', () => {
+  const codes = codesFor('react-native', 'a11y.tsx').filter((code) => /a11y/u.test(code));
+  assert.deepEqual(
+    codes.toSorted((a, b) => a.localeCompare(b)),
+    [
+      'react-native-a11y(has-accessibility-props)',
+      'react-native-a11y(has-valid-accessibility-actions)',
+      'react-native-a11y(has-valid-accessibility-descriptors)',
+      'react-native-a11y(has-valid-accessibility-role)',
+      'react-native-a11y(has-valid-accessibility-state)',
+      'react-native-a11y(has-valid-accessibility-value)',
+      'react-native-a11y(no-nested-touchables)',
+    ],
+  );
+});
+
+test('every effect needs a dependency list', () => {
+  const codes = codesFor('react', 'effect-arguments.tsx');
+  assert.equal(codes.filter((code) => code.startsWith('@nkzw')).length, 3);
+});
+
+test('the copy of the nkzw quality rules is current', () => {
+  const read = (folder: string) =>
+    readdirSync(`${root}${folder}`, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(`${entry.parentPath}/${entry.name}`, 'utf8'))
+      .toSorted((a, b) => a.localeCompare(b));
+  assert.deepEqual(read('vendor/quality'), read('node_modules/@nkzw/oxlint-config/quality'));
 });
 
 test('a project can turn off a preset rule', () => {

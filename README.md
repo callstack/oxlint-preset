@@ -152,7 +152,7 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library has 555 in 199 files, and 274 of them are comments.
+Expect many reports at first. React Native Testing Library has 557 in 199 files, and 274 of them are comments.
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
 2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.
@@ -175,11 +175,13 @@ Expect many reports at first. React Native Testing Library has 555 in 199 files,
 
 These presets use the work of other teams:
 
-- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we use its custom `quality/*` rules directly. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
+- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we include a copy of its custom `quality/*` rules. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
 - [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) by Cloudflare is the source of our approach to type safety and to adoption one rule at a time.
 - [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the predecessor of these presets. Many React Native choices come from it.
 
-The presets also use rules from [`oxlint-plugin-no-excuses`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses), [`oxlint-plugin-react-doctor`](https://www.npmjs.com/package/oxlint-plugin-react-doctor), [`oxlint-plugin-react-native`](https://www.npmjs.com/package/oxlint-plugin-react-native), [`eslint-plugin-react-native-a11y`](https://www.npmjs.com/package/eslint-plugin-react-native-a11y) and [`eslint-plugin-no-only-tests`](https://www.npmjs.com/package/eslint-plugin-no-only-tests).
+The presets also use rules from [`oxlint-plugin-no-excuses`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses), [`oxlint-plugin-react-doctor`](https://www.npmjs.com/package/oxlint-plugin-react-doctor), [`oxlint-plugin-react-native`](https://www.npmjs.com/package/oxlint-plugin-react-native) and [`eslint-plugin-no-only-tests`](https://www.npmjs.com/package/eslint-plugin-no-only-tests).
+
+The accessibility rules for React Native are adapted from [`eslint-plugin-react-native-a11y`](https://www.npmjs.com/package/eslint-plugin-react-native-a11y), and `require-use-effect-arguments` from [`@nkzw/eslint-plugin`](https://www.npmjs.com/package/@nkzw/eslint-plugin). They are part of this package, so it does not install ESLint. [Third-party licenses](THIRD-PARTY-LICENSES.md) has the license texts.
 
 ## Development
 

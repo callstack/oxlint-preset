@@ -245,7 +245,7 @@ const config: Preset = {
   categories: { correctness: 'off' },
   env: { builtin: true, es2024: true, node: true },
   jsPlugins: [
-    { name: 'quality', specifier: import.meta.resolve('@nkzw/oxlint-config/quality/index.js') },
+    { name: 'quality', specifier: new URL('../vendor/quality/index.js', import.meta.url).href },
     { name: 'no-excuses', specifier: import.meta.resolve('oxlint-plugin-no-excuses') },
     { name: 'no-only-tests', specifier: import.meta.resolve('eslint-plugin-no-only-tests') },
   ],

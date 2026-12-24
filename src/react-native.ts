@@ -1,5 +1,5 @@
 import core from './react-core.ts';
-import { layer, mobileGlobals, setAll, TESTS } from './shared.ts';
+import { layer, mobileGlobals, ownPlugin, setAll, TESTS } from './shared.ts';
 
 const REACT_NATIVE = [
   'rn-list-data-mapped',
@@ -35,10 +35,7 @@ const STYLES = ['react-native/no-color-literals', 'react-native/no-unused-styles
 export default layer(core, {
   jsPlugins: [
     { name: 'react-native', specifier: import.meta.resolve('oxlint-plugin-react-native') },
-    {
-      name: 'react-native-a11y',
-      specifier: import.meta.resolve('eslint-plugin-react-native-a11y'),
-    },
+    ownPlugin('react-native-a11y', 'vendor/native-a11y-plugin'),
   ],
   overrides: [
     ...mobileGlobals.overrides,
