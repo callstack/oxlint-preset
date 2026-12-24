@@ -12,15 +12,19 @@ We recommend this method:
 
 The work has three parts:
 
-| Pull request | Steps                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------- |
-| First        | [Steps 1 to 5](#1-install-the-preset), with one commit for each step. Lint passes at the end. |
-| Second       | [Step 6](#6-check-the-baseline-in-ci), if you have a baseline, after the first merge.         |
-| Later        | [Step 7](#7-repair-one-rule-at-a-time), with one pull request for each rule.                  |
+| Pull request | Steps                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| First        | [Steps 1 to 5](#1-install-the-preset), with one commit for each step that changes files. Lint passes at the end. |
+| Second       | [Step 6](#6-check-the-baseline-in-ci), if you have a baseline, after the first merge.                            |
+| Later        | [Step 7](#7-repair-one-rule-at-a-time), with one pull request for each rule.                                     |
 
 ## 1. Install the preset
 
 Start with the section that describes your project. Then do [Run lint in CI](#run-lint-in-ci), which applies to all projects.
+
+The commands in this guide use `npx`. With another package manager, use its equivalent, such as `pnpm exec`, `yarn` or `bunx`.
+
+For a React library that does not render HTML, such as a test renderer, use the `node` preset. The `react` preset adds rules for HTML, which can give false reports there.
 
 ### You have no linter
 
@@ -47,7 +51,7 @@ Your `eslint-disable` comments continue to work, also with names such as `@types
 
 1. Save your current rules for a comparison: `npx oxlint --print-config > rules-before.json`.
 2. Replace `.oxlintrc.json` with `oxlint.config.ts`. A JSON configuration cannot extend these presets, and Oxlint stops if a folder has both files.
-3. Extend only the Callstack preset, and remove the other one.
+3. Extend only the Callstack preset, and remove the other one. Also remove `oxlint-tsgolint`, because `tsrs` replaces it, and direct dependencies on plugins that the preset includes, such as `oxlint-plugin-no-excuses`.
 4. Keep `ignorePatterns`, `settings`, and rules that are specific to your project, such as `no-restricted-imports`.
 5. Remove all other `rules` and `overrides`. Your values replace the values of the preset, so an old `warn` or a weaker option makes the preset weaker.
 6. Compare `npx oxlint --print-config` with `rules-before.json`. Add a lost rule again only if your project needs it.
@@ -72,7 +76,7 @@ If `lib` in your `tsconfig.json` is older than ES2022, first read the note about
 
 A baseline records rules only. Two types of reports stay, and you must repair them first:
 
-- **Unused disable comments**, such as `Unused eslint-disable directive`. Remove these comments. They are common after a move from ESLint.
+- **Unused disable comments**, such as `Unused eslint-disable directive`. `oxlint --fix` removes unused `oxlint-disable` comments, but not unused `eslint-disable` comments. Remove those by hand. They are common after a move from ESLint.
 - **Type errors**, such as `typescript(TS2304)`. The presets also run the type check. If a file belongs to another `tsconfig`, such as a separate one for tests, the report can be false. If you already run `tsc` in CI, you can turn this check off:
 
   ```ts
@@ -98,6 +102,8 @@ npx oxlint
 ```
 
 The first command writes `oxlint-suppressions.json`, with the number of reports for each file and rule. The second command must pass. Commit the file.
+
+If you use a formatter such as `oxfmt` or Prettier, add `oxlint-suppressions.json` to its ignored files. Oxlint writes the file without a final newline, so the format check fails.
 
 From now on:
 
@@ -252,11 +258,12 @@ https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
 
 Find out if the project has no linter, ESLint, or another Oxlint configuration,
 and choose the preset that fits the stack. Do only steps 1 to 5, on one branch,
-with one commit for each step. Run the type check and the tests after step 2.
+with one commit for each step that changes files. Run the type check and the tests after step 2.
 Lint must pass at the end, and it must run in CI for every pull request.
 If you have fewer than 20 reports after step 2, repair them and skip step 4.
 
-Do not turn off rules without my approval.
+Do not turn off rules without my approval, except the rules that "Known limits" in
+the README tells you to turn off for this project.
 At the end, tell me:
 - the rules that the project had before and does not have now
 - the number of reports in the baseline for each rule, or that there is no baseline
