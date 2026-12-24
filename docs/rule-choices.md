@@ -66,6 +66,16 @@ We did not add these rules:
 
 Old `eslint-disable` comments for rules that no longer run, such as `promise/*`, are reported as unused. Remove them. Flow and formatting rules are not included.
 
+## Rules from nkzw
+
+Most rules come from `@nkzw/oxlint-config`. We dropped a small number of them:
+
+- Style rules, such as `curly` and `typescript/array-type`.
+- Rules that ask for features that not all runtimes or `lib` settings have, such as `unicorn/prefer-structured-clone`.
+- Rules that agent-device or Cloudflare turned off, such as `@nkzw/no-instanceof`.
+
+[`src/rejected.ts`](../src/rejected.ts) has the full list, with a reason for each rule.
+
 ## Review new nkzw rules
 
 `@nkzw/oxlint-config` is pinned, and the presets use only its `quality/*` rules. After you update it, run:

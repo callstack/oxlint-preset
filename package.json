@@ -1,7 +1,6 @@
 {
   "name": "@callstack/oxlint-preset",
   "version": "0.0.0",
-  "private": true,
   "description": "Strict Oxlint presets for agentic coding in Node.js, React, React Native and NitroUI",
   "keywords": [
     "agents",
@@ -12,7 +11,10 @@
     "react",
     "react-native"
   ],
+  "homepage": "https://github.com/callstack/oxlint-preset#readme",
+  "bugs": "https://github.com/callstack/oxlint-preset/issues",
   "license": "MIT",
+  "author": "Callstack",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/callstack/oxlint-preset.git"
@@ -39,14 +41,20 @@
       "default": "./dist/react-native.js"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
     "prepack": "pnpm build",
+    "prepublishOnly": "pnpm validate",
+    "release": "release-it",
     "test": "node --test \"test/*.test.ts\"",
-    "upstream": "node scripts/upstream.ts"
+    "upstream": "node scripts/upstream.ts",
+    "validate": "pnpm format:check && pnpm lint && pnpm test"
   },
   "dependencies": {
     "@nkzw/eslint-plugin": "3.0.0",
@@ -59,10 +67,12 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "1.99.0",
+    "@release-it/conventional-changelog": "^12.0.2",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
+    "release-it": "^21.3.0",
     "tsrs": "^7.1.0",
     "typescript": "^7.1.2"
   },
@@ -72,5 +82,6 @@
   },
   "engines": {
     "node": ">=22.18"
-  }
+  },
+  "packageManager": "pnpm@10.28.0"
 }

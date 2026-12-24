@@ -2,7 +2,7 @@
 
 **Strict Oxlint presets for code that agents write.**
 
-This is the spiritual successor to [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack), for the era of agentic coding.
+This is the spiritual successor to [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack), for the era of agentic coding. It is built on the rules of [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config), with stricter type safety, size limits, a comment rule, and presets for React Native and NitroUI.
 
 Agents write code fast, and they repeat the same mistakes: type assertions, effects for derived state, comments that excuse unclear code. These [Oxlint](https://oxc.rs/docs/guide/usage/linter) presets report such mistakes as errors, so that the agent can repair them before you review the code.
 
@@ -39,9 +39,6 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
 ## Get started
-
-> [!NOTE]
-> The package is not on npm yet. The install command works after the first release.
 
 You need Node.js 22.18 or later. [`tsrs`](https://www.npmjs.com/package/tsrs) runs the rules that use type information.
 
@@ -176,9 +173,9 @@ Expect many reports at first. React Native Testing Library has 555 in 199 files,
 
 ## Credits
 
-These presets are inspired by the work of other teams:
+These presets use the work of other teams:
 
-- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the starting point of our rule list, and of the principle "Error, Never Warn". We also use its custom `quality/*` rules directly.
+- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we use its custom `quality/*` rules directly. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
 - [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) by Cloudflare is the source of our approach to type safety and to adoption one rule at a time.
 - [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the predecessor of these presets. Many React Native choices come from it.
 
@@ -189,12 +186,10 @@ The presets also use rules from [`oxlint-plugin-no-excuses`](https://github.com/
 ```sh
 pnpm install
 pnpm format
-pnpm lint
-pnpm test
-pnpm build
+pnpm validate
 ```
 
-`pnpm lint` uses the `node` preset on this repository. To change the rule list, read [Rule choices](docs/rule-choices.md).
+`pnpm validate` runs all checks: format, lint, type check and tests. `pnpm lint` uses the `node` preset on this repository. To change the rule list, read [Rule choices](docs/rule-choices.md).
 
 ## License
 
