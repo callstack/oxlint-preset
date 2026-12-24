@@ -20,7 +20,7 @@ Save the files outside the repository, for example in a temporary folder. Also s
 
 ## Install the preset
 
-1. Choose the preset:
+1. Check that developers and CI use Node.js 22.18 or later, because older versions cannot load `oxlint.config.ts`. If `engines` in `package.json` permits an older version, tell the user. Then choose the preset:
 
    | Project                                                                                         | Preset         |
    | ----------------------------------------------------------------------------------------------- | -------------- |
