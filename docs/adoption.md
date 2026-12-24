@@ -5,7 +5,7 @@ A strict preset reports many problems in existing code. You do not have to repai
 We recommend this method:
 
 - **Enable all rules immediately.** Record the existing reports in a baseline, so that lint detects an increase in the reports of a rule in a file. This matters for agents, because they copy the code around them and act on each error.
-- **Improve old code in small steps.** Each pull request repairs one rule, so that you can review it.
+- **Improve old code in small steps.** Each pull request repairs one rule or one topic, so that you can review it.
 
 > [!IMPORTANT]
 > The baseline commands work in Oxlint 1.99, but they are not stable yet. `oxlint --help` does not list them, and [the Oxlint team plans to stabilize and document them](https://github.com/oxc-project/oxc/issues/28275). If your team needs stable tools, use the [method without a baseline](#without-a-baseline).
@@ -16,7 +16,7 @@ The work has three parts:
 | ------------ | ---------------------------------------------------------------------------------------------------------------- |
 | First        | [Steps 1 to 5](#1-install-the-preset), with one commit for each step that changes files. Lint passes at the end. |
 | Second       | [Step 6](#6-check-the-baseline-in-ci), if you have a baseline, after the first merge.                            |
-| Later        | [Step 7](#7-repair-one-rule-at-a-time), with one pull request for each rule.                                     |
+| Later        | [Step 7](#7-repair-old-reports-in-small-pull-requests), with one pull request for each rule or topic.            |
 
 ## 1. Install the preset
 
@@ -92,7 +92,7 @@ A baseline records rules only. Two types of reports stay, and you must repair th
 Repair them now. If `npx oxlint` then passes, you do not need a baseline:
 
 - Skip steps 4, 6 and 7. Lint in CI is sufficient.
-- In [step 5](#5-tell-agents-not-to-change-the-baseline), use only the first three lines.
+- In [step 5](#5-tell-agents-not-to-change-the-baseline), use only the first five lines.
 
 ## 4. Record the baseline
 
@@ -125,13 +125,15 @@ When a new report appears, Oxlint prints this advice:
 Run `oxlint --suppress-all` to update the suppressions file.
 ```
 
-An agent can follow it, and hide its own mistakes. Tell your agents not to do this. Add these lines to `AGENTS.md` or `CLAUDE.md`. Without a baseline, use only the first three:
+An agent can follow it, and hide its own mistakes. Tell your agents not to do this. Add these lines to `AGENTS.md` or `CLAUDE.md`. Without a baseline, use only the first five:
 
 ```md
 ## Lint
 
 - Before you finish a task, run `npx oxlint` from the repository root. Repair all new reports.
-- Do not turn off rules, and do not add disable comments. If a rule is wrong for the code, stop and explain why.
+- Do not turn off rules without approval.
+- Do not change what correct code does, or make it more complex, only to pass lint. Add `// oxlint-disable-next-line <rule> -- <reason>` instead. The reason must say why the code is correct.
+- List each new disable comment, and each lint repair that changes runtime code, in the pull request description.
 - Do not delete a comment only to pass lint. First move its information to a name, a type or a test. If this is not possible, ask.
 - Do not run `oxlint --suppress-all`, although Oxlint suggests it. Do not add entries to `oxlint-suppressions.json`, and do not increase its numbers.
 - If you repair old reports, run `npx oxlint --prune-suppressions`, then run `npx oxlint` again.
@@ -194,11 +196,16 @@ Run it for pull requests, in the folder that contains the baseline. In GitHub Ac
 
 A reviewer must make an exception in two cases: a preset update that adds rules, and old code that moves to another file. Reviewers must also look at changes to `oxlint.config.ts` and at new disable comments.
 
-## 7. Repair one rule at a time
+## 7. Repair old reports in small pull requests
 
-Use one pull request for each rule. If a rule has many reports, use one pull request for each folder.
+Choose the size of the pull requests for your repository:
 
-1. Remove the rule from the baseline, so that lint reports it again. Save this script as `scripts/unsuppress.mjs`. It takes the rule, and an optional folder:
+- **Small repository:** use a few pull requests by topic, such as simple repairs, types, and then size and complexity. `test-renderer` removed its full baseline in three pull requests.
+- **Large repository:** use one pull request for each rule. If a rule has many reports, use one pull request for each folder.
+
+Do these steps for each pull request:
+
+1. Remove the rule from the baseline, so that lint reports it again. Save this script as `scripts/unsuppress.mjs`. It takes one rule and an optional folder, so run it for each rule of the pull request:
 
    ```js
    import { readFileSync, writeFileSync } from 'node:fs';
@@ -220,9 +227,24 @@ Use one pull request for each rule. If a rule has many reports, use one pull req
    - For the full repository: `node scripts/unsuppress.mjs typescript/no-explicit-any`
    - For one folder, with `/` at the end: `node scripts/unsuppress.mjs typescript/no-explicit-any src/cart/`
 
-2. Repair the reports of this rule, until `npx oxlint` does not show them. Lint can still fail, because a repair can also remove old reports of other rules.
+2. Repair the reports of these rules, until `npx oxlint` does not show them. Lint can still fail, because a repair can also remove old reports of other rules.
 3. Run `npx oxlint --prune-suppressions`.
 4. Run `npx oxlint` again. It must pass now. Then run the type check and the tests.
+
+### Do not repair code only to satisfy lint
+
+Lint and tests can pass although a repair makes the code worse. In `test-renderer`, an agent changed how a comparison function works and replaced a React context, only to remove type assertions. The reviewer restored both, with a disable comment.
+
+If the code is correct, prefer a disable comment with a reason to a change of runtime code:
+
+```ts
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the `in` check above proves that the key exists
+const key = name as keyof Theme;
+```
+
+The agent lists each disable comment and each change of runtime code in the pull request description. The reviewer then decides on each one.
+
+### Order of the rules
 
 Start with the rules that find real bugs:
 
@@ -244,7 +266,7 @@ If the repairs of a rule make your code worse, [turn the rule off](../README.md#
 ## Without a baseline
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
-2. Turn on one rule, repair its reports, and commit. Repeat this for each rule, in the order of [step 7](#7-repair-one-rule-at-a-time).
+2. Turn on one rule, repair its reports, and commit. Repeat this for each rule, in the order of [step 7](#7-repair-old-reports-in-small-pull-requests).
 
 This method uses only documented features of Oxlint. Its disadvantage is that agents can break a rule in new code until you turn the rule on.
 
@@ -278,10 +300,14 @@ on a new branch from main. Show that the check fails when a count in the baselin
 increases, and that it passes without a change.
 ```
 
-Then, for each rule in the baseline:
+Then, for each pull request that repairs old reports. Name one rule, or the rules of one topic:
 
 ```text
 Do step 7 of https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
-for typescript/no-floating-promises. Repair only this rule. If a repair changes
-what the code does, tell me.
+for typescript/no-floating-promises. Repair only the rules that I named.
+
+Do not change runtime code only to satisfy a type or style rule. If the code is
+correct, add a disable comment with a reason. In the pull request description, list:
+- each new disable comment, with its reason
+- each repair that changes runtime code, and why it is necessary
 ```

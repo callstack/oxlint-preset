@@ -157,7 +157,7 @@ Expect many reports at first. You do not have to repair them all at once:
 1. Run `npx oxlint --fix`, and commit the result.
 2. Record the other reports in a baseline with `npx oxlint --suppress-all`. Lint then detects an increase in the reports of a rule in a file.
 3. Tell your agents not to add reports to the baseline, and check this in CI.
-4. Repair one rule in each pull request.
+4. Repair the old reports in small pull requests, by rule or by topic.
 
 The baseline commands of Oxlint are not stable yet. If your team needs stable tools, turn off each rule that fails, and turn on one rule at a time.
 
