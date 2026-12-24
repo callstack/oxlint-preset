@@ -1,5 +1,5 @@
 import core from './react-core.ts';
-import { layer, mobileGlobals, ownPlugin, setAll, TESTS } from './shared.ts';
+import { layer, mobileGlobals, setAll, TESTS } from './shared.ts';
 
 const NITRO_UI = [
   'nitro-ui/no-dynamic-public-env',
@@ -30,8 +30,15 @@ const REACT_NATIVE_ONLY = [
   'react-native-worklets',
 ];
 
+const extension = import.meta.url.slice(import.meta.url.lastIndexOf('.'));
+
 export default layer(core, {
-  jsPlugins: [ownPlugin('nitro-ui', 'nitro-ui-plugin')],
+  jsPlugins: [
+    {
+      name: 'nitro-ui',
+      specifier: new URL(`nitro-ui-plugin${extension}`, import.meta.url).href,
+    },
+  ],
   overrides: [
     ...mobileGlobals.overrides,
     { files: ['**/*.ios.*'], rules: { 'nitro-ui/no-ios-symbol-on-android': 'off' } },

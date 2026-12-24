@@ -18,13 +18,6 @@ export const JS = ['**/*.{js,jsx,mjs,cjs}'];
 export const setAll = (names: Array<string>, value: 'error' | 'off'): Rules =>
   Object.fromEntries(names.map((name) => [name, value]));
 
-const extension = import.meta.url.slice(import.meta.url.lastIndexOf('.'));
-
-export const ownPlugin = (name: string, path: string) => ({
-  name,
-  specifier: new URL(`${path}${extension}`, import.meta.url).href,
-});
-
 export const layer = (
   parent: Preset,
   { jsPlugins = [], overrides = [], plugins = [], rules = {} }: Pick<OxlintConfig, Layered>,

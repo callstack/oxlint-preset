@@ -78,13 +78,7 @@ Most rules come from `@nkzw/oxlint-config`. We dropped a small number of them:
 
 ## Review new nkzw rules
 
-`@nkzw/oxlint-config` is a development dependency, because it installs ESLint. The package contains a copy of its `quality` folder in `vendor/quality`. After you update the dependency, copy the folder again:
-
-```sh
-cp -RL node_modules/@nkzw/oxlint-config/quality/. vendor/quality
-```
-
-Then run:
+`@nkzw/oxlint-config` is pinned, and the presets use only its `quality/*` rules. After you update it, run:
 
 ```sh
 pnpm upstream

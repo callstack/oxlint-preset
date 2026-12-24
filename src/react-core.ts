@@ -1,5 +1,5 @@
 import node from './node.ts';
-import { layer, ownPlugin, setAll, TESTS } from './shared.ts';
+import { layer, setAll, TESTS } from './shared.ts';
 
 const HOOKS = [
   '@nkzw/require-use-effect-arguments',
@@ -55,7 +55,7 @@ const EFFECTS = [
 
 export default layer(node, {
   jsPlugins: [
-    ownPlugin('@nkzw', 'vendor/use-effect-plugin'),
+    { name: '@nkzw', specifier: import.meta.resolve('@nkzw/eslint-plugin') },
     { name: 'react-doctor', specifier: import.meta.resolve('oxlint-plugin-react-doctor') },
   ],
   overrides: [{ files: TESTS, rules: setAll([...COMPILER, ...EFFECTS], 'off') }],

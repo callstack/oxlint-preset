@@ -20,9 +20,7 @@
     "url": "git+https://github.com/callstack/oxlint-preset.git"
   },
   "files": [
-    "THIRD-PARTY-LICENSES.md",
-    "dist",
-    "vendor"
+    "dist"
   ],
   "type": "module",
   "exports": {
@@ -59,13 +57,15 @@
     "validate": "pnpm format:check && pnpm lint && pnpm test"
   },
   "dependencies": {
+    "@nkzw/eslint-plugin": "3.0.0",
+    "@nkzw/oxlint-config": "4.2.1",
     "eslint-plugin-no-only-tests": "3.4.0",
+    "eslint-plugin-react-native-a11y": "3.5.1",
     "oxlint-plugin-no-excuses": "0.1.1",
     "oxlint-plugin-react-doctor": "0.9.23",
     "oxlint-plugin-react-native": "0.2.49"
   },
   "devDependencies": {
-    "@nkzw/oxlint-config": "4.2.1",
     "@oxlint/plugins": "1.99.0",
     "@release-it/conventional-changelog": "^12.0.2",
     "@types/node": "^22.20.8",
