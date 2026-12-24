@@ -136,7 +136,7 @@ test('compare-rules lists rules with a lower severity', (context) => {
   );
   assert.deepEqual(result, {
     lost: ['none'],
-    weaker: ['eqeqeq: error -> warning in all files'],
+    weaker: ['eqeqeq: error -> warning in the global rules'],
     changed: ['none'],
   });
 });
@@ -149,7 +149,7 @@ test('compare-rules lists rules that are active in fewer files', (context) => {
     overrides: [{ files: ['tests/*.js'], excludeFiles: ['tests/a.js'], rules: { eqeqeq: 'off' } }],
   };
   assert.deepEqual(compareRules(context, everywhere, onlyTests).weaker, [
-    'eqeqeq: error -> off in all files',
+    'eqeqeq: error -> off in the global rules, but still active in tests/*.js',
   ]);
   assert.deepEqual(compareRules(context, everywhere, notInTests).weaker, [
     'eqeqeq: error -> off in tests/*.js, except tests/a.js',

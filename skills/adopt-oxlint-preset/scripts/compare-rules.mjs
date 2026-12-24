@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const ALL_FILES = 'all files';
+const ALL_FILES = 'the global rules';
 const SEVERITIES = new Map([
   ...['off', 'allow', 0].map((value) => [value, 'off']),
   ...['warn', 1].map((value) => [value, 'warning']),
@@ -45,6 +45,14 @@ function strongest(scopes) {
   return [...scopes.values()].reduce((best, item) => (levelOf(item) > levelOf(best) ? item : best));
 }
 
+function describeRemaining(scope, scopes) {
+  if (scope !== ALL_FILES) {
+    return '';
+  }
+  const active = [...scopes].filter(([key, item]) => key !== ALL_FILES && item.severity !== 'off');
+  return active.length > 0 ? `, but still active in ${active.map(([key]) => key).join('; ')}` : '';
+}
+
 function compareScopes(name, oldScopes, newScopes) {
   const weaker = [];
   const changed = [];
@@ -55,7 +63,10 @@ function compareScopes(name, oldScopes, newScopes) {
       : (oldScopes.get(scope) ?? oldScopes.get(ALL_FILES) ?? OFF);
     const to = newScopes.get(scope) ?? newScopes.get(ALL_FILES) ?? OFF;
     if (levelOf(to) < levelOf(from)) {
-      weaker.push([name, ': ', from.severity, ' -> ', to.severity, ' in ', scope].join(''));
+      const remaining = describeRemaining(scope, newScopes);
+      weaker.push(
+        [name, ': ', from.severity, ' -> ', to.severity, ' in ', scope, remaining].join(''),
+      );
     } else if (from.severity !== 'off' && from.options !== to.options) {
       changed.push([name, ': ', from.options, ' -> ', to.options, ' in ', scope].join(''));
     }
