@@ -102,11 +102,15 @@ test('unclear values are errors in source files but not in tests', () => {
   const expected = [
     'eslint(no-useless-constructor)',
     'typescript(no-base-to-string)',
+    'typescript(no-invalid-void-type)',
+    'typescript(no-namespace)',
     'typescript(no-unnecessary-template-expression)',
     'typescript(no-unsafe-class-instance-assignment)',
     'typescript(no-unsafe-enum-comparison)',
+    'typescript(prefer-reduce-type-parameter)',
     'typescript(restrict-template-expressions)',
     'typescript(unbound-method)',
+    'typescript(unified-signatures)',
   ];
   assert.deepEqual(
     expected.filter((code) => !found.has(code)),

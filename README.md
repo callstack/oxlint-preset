@@ -31,10 +31,10 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 
 | Preset         | Use it for                                    | Active rules |
 | -------------- | --------------------------------------------- | ------------ |
-| `node`         | TypeScript and Node.js                        | 202          |
-| `react`        | React on the web                              | 254          |
-| `nitro-ui`     | NitroUI apps, without rules for HTML          | 250          |
-| `react-native` | React Native and Expo, without rules for HTML | 267          |
+| `node`         | TypeScript and Node.js                        | 206          |
+| `react`        | React on the web                              | 258          |
+| `nitro-ui`     | NitroUI apps, without rules for HTML          | 254          |
+| `react-native` | React Native and Expo, without rules for HTML | 271          |
 
 The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
@@ -167,6 +167,7 @@ Expect many reports at first. React Native Testing Library has 544 in 199 files,
 - `react/refs` reports the builder API of `react-native-gesture-handler`.
 - The automatic fixes of `prefer-string-replace-all` and `prefer-object-has-own` need `lib` ES2022 or later in `tsconfig.json`. If your `lib` is older, turn these rules off before you run `oxlint --fix`.
 - Oxlint has no `import/no-extraneous-dependencies` rule, which the Callstack ESLint preset uses.
+- `no-invalid-void-type` reports `Promise.withResolvers<void>()`, although this code is correct. No option permits it.
 - Oxlint JS plugins are in alpha, so a new Oxlint version can break a plugin.
 
 ## Credits

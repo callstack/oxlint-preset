@@ -10,11 +10,15 @@ We tested the presets on Callstack code, and turned off the rules that gave fals
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `no-unnecessary-condition`      | TypeScript does not see that a callback changes a variable. In React Native Testing Library, the rule reports `while (!finished)` in `waitFor`. A "repair" can break the code.                            |
 | `prefer-at`                     | Its automatic fix changes `items[items.length - 1]` to `items.at(-1)`. This adds `undefined` to the type if `noUncheckedIndexedAccess` is off. It also needs `lib` ES2022. Both can break the type check. |
-| `require-await`                 | An agent can add a useless `await` to satisfy it.                                                                                                                                                         |
+| `require-await`                 | An agent can add a useless `await` to satisfy it. If the agent removes `async` instead, a rejected promise becomes an immediate throw.                                                                    |
 | `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                                              |
 | `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                                                         |
 
 In tests, the rules for type escapes, unbound methods, class instances, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
+
+## Overloads
+
+`unified-signatures` asks you to join overloads that differ in one parameter. If you keep overloads apart on purpose, for example to mark only one as `@deprecated`, add a disable line with a reason.
 
 ## Why JSDoc is permitted on all exports
 

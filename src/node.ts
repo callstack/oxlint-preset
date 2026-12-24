@@ -24,6 +24,7 @@ const HIDDEN_TYPES = [
   'quality/no-unsafe-dictionary-type',
   'quality/no-widen-then-assert',
   'typescript/no-empty-object-type',
+  'typescript/no-invalid-void-type',
   'typescript/no-unsafe-declaration-merging',
   'typescript/no-unsafe-function-type',
   'typescript/no-wrapper-object-types',
@@ -195,6 +196,8 @@ const MODERN_SYNTAX = [
   'typescript/prefer-as-const',
   'typescript/prefer-namespace-keyword',
   'typescript/prefer-optional-chain',
+  'typescript/prefer-reduce-type-parameter',
+  'typescript/unified-signatures',
   'unicorn/catch-error-name',
   'unicorn/no-hex-escape',
   'unicorn/no-magic-array-flat-depth',
@@ -324,6 +327,7 @@ const config: Preset = {
       },
     ],
     'typescript/prefer-promise-reject-errors': ['error', { allowThrowingAny: true }],
+    'typescript/no-namespace': ['error', { allowDeclarations: true }],
     'typescript/restrict-plus-operands': [
       'error',
       {
