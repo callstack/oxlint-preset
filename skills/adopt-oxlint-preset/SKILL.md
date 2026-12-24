@@ -21,7 +21,7 @@ Follow the Git and pull request rules of the repository. If they permit it, make
 
 1. **Save the old rules.** Install the existing dependencies, but not the preset. Find the linter of the project, and do [Save the old rules](references/setup.md#save-the-old-rules). After you add the preset, you cannot export them.
 2. **Install the preset.** Follow [setup](references/setup.md#install-the-preset).
-3. **Apply the automatic fixes.** If `lib` in `tsconfig.json` is older than ES2022, turn off `unicorn/prefer-string-replace-all` and `prefer-object-has-own`, and keep them off. Run `npx oxlint --fix`, then the formatter. Read the diff: remove imports that are now unused, and undo a fix that hides a real problem. Then run the type check and the tests. Do not use `--fix-suggestions` or `--fix-dangerously`, because they can change behavior.
+3. **Apply the automatic fixes.** If `lib` in `tsconfig.json` is older than ES2022, turn off `unicorn/prefer-string-replace-all` and `prefer-object-has-own`, and keep them off. Run `npx oxlint --fix`, then the formatter. Run `npx oxlint` again, because the fixes can cause new reports, such as unused imports. Repair these. Read the diff, and undo a fix that hides a real problem. Then run the type check and the tests. Do not use `--fix-suggestions` or `--fix-dangerously`, because they can change behavior.
 4. **Repair what a baseline cannot hold.** Follow [reports outside the baseline](references/setup.md#reports-outside-the-baseline).
 5. **Ask the user about comments.** Follow [the comment question](references/setup.md#the-comment-question). Wait for the answer, because a "no" changes what the baseline contains.
 6. **Record the baseline, or repair the reports now.**
