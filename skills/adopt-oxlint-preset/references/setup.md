@@ -10,6 +10,8 @@ Save the files outside the repository, for example in a temporary folder. Also s
   npx @oxlint/migrate eslint.config.mjs --type-aware --details --output-file <temp-folder>/rules-before.json
   ```
 
+  The command reads only a flat configuration. If the project has a `.eslintrc` file, first run `npx @eslint/migrate-config <file>`, which writes `eslint.config.mjs`. Install the packages that the new file imports, such as `@eslint/js`. Delete the file, and undo the changes of `package.json` and the lockfile, when you remove ESLint.
+
 - **Oxlint:** save the rules, and copy the configuration file, because it can have the same name as the new one:
 
   ```sh
