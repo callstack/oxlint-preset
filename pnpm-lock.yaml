@@ -21,8 +21,8 @@ importers:
         specifier: 3.5.1
         version: 3.5.1
       oxlint-plugin-no-excuses:
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.1.1
+        version: 0.1.1
       oxlint-plugin-react-doctor:
         specifier: 0.9.23
         version: 0.9.23
@@ -1263,8 +1263,8 @@ packages:
       vite-plus:
         optional: true
 
-  oxlint-plugin-no-excuses@0.1.0:
-    resolution: {integrity: sha512-DMPMekH1+V6ewcies8muK8KfvMRSmP5nknruarCGR5lPVOvHhQN3CghJybgnDnRu1fyGbLD0EJ2IEiOefBLy2A==}
+  oxlint-plugin-no-excuses@0.1.1:
+    resolution: {integrity: sha512-U7nd/aeGFX5Fb9SwkjFLkPx+IR1XYdFTVh2pixA8MxwWH82gOgDOQFQpka3YpB92c1c9kDbsdO0I5J8jrolcTw==}
     engines: {node: '>=22.18'}
 
   oxlint-plugin-react-doctor@0.9.23:
@@ -2422,7 +2422,7 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
 
-  oxlint-plugin-no-excuses@0.1.0:
+  oxlint-plugin-no-excuses@0.1.1:
     dependencies:
       '@oxlint/plugins': 1.99.0
       oxc-parser: 0.164.0
