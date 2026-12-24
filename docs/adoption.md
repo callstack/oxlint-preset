@@ -136,7 +136,7 @@ function git(...args) {
   return execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8' });
 }
 
-const before = JSON.parse(git('show', `${base}:./${file}`));
+const before = JSON.parse(git('show', [base, file].join(':./')));
 const after = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 
 const oldPaths = new Map();
