@@ -20,7 +20,7 @@ The work has three parts:
 
 ## 1. Install the preset
 
-Start with the section that describes your project. Then do [Run lint in CI](#run-lint-in-ci), which applies to all projects.
+Start with the section that describes your project. Then do [Decide on the comment rule](#decide-on-the-comment-rule) and [Run lint in CI](#run-lint-in-ci), which apply to all projects.
 
 The commands in this guide use `npx`. With another package manager, use its equivalent, such as `pnpm exec`, `yarn` or `bunx`.
 
@@ -57,6 +57,24 @@ Your `eslint-disable` comments continue to work, also with names such as `@types
 6. Compare `npx oxlint --print-config` with `rules-before.json`. Add a lost rule again only if your project needs it.
 
 For example, `test-renderer` had 139 active rules of its own, and the `node` preset has all but 12 of them.
+
+### Decide on the comment rule
+
+All presets turn on [`no-excuses/no-comments`](../README.md#comments), which reports most comments. Some maintainers do not want this rule, so decide before you record the baseline. If an agent does the adoption, it must ask you.
+
+We recommend the rule for code that agents write:
+
+- Agents often add a comment to explain unclear code. Without the comment, they must make the code clear with a better name, a smaller function, a type or a test.
+- Comments can become wrong when the code changes, and agents trust them. Lint and tests do not check them.
+- Useful comments stay. The rule permits JSDoc on exported items, directives with a reason, license headers, and comments with a link to an issue, a pull request or an RFC.
+
+The rule also has a cost. It reports comments that explain a real constraint, and often gives the most reports in existing code. With a baseline, you can keep the old comments and apply the rule only to new ones.
+
+| Decision                  | What to do                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| Use the rule              | Change nothing.                                                                               |
+| Permit more or less JSDoc | Set the `jsdoc` option. [Comments](../README.md#comments) shows the values.                   |
+| Do not use the rule       | Set `'no-excuses/no-comments': 'off'` in `rules`, and write the reason in the commit message. |
 
 ### Run lint in CI
 
@@ -283,6 +301,10 @@ and choose the preset that fits the stack. Do only steps 1 to 5, on one branch,
 with one commit for each step that changes files. Run the type check and the tests after step 2.
 Lint must pass at the end, and it must run in CI for every pull request.
 If you have fewer than 20 reports after step 2, repair them and skip step 4.
+
+Before step 2, ask me if I want the rule no-excuses/no-comments, which reports most
+comments. Tell me why the guide recommends it, what it permits, what it costs, and how
+many reports it gives here. Wait for my answer before you record the baseline.
 
 Do not turn off rules without my approval, except the rules that "Known limits" in
 the README tells you to turn off for this project.
