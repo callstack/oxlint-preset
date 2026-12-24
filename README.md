@@ -33,9 +33,10 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 | -------------- | --------------------------------------------- | ------------ |
 | `node`         | TypeScript and Node.js                        | 185          |
 | `react`        | React on the web                              | 237          |
+| `nitro-ui`     | NitroUI apps, without rules for HTML          | 233          |
 | `react-native` | React Native and Expo, without rules for HTML | 250          |
 
-The `react` and `react-native` presets include all rules of `node`. There is no default preset, so each project names its stack.
+The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
 ## Get started
 
@@ -72,6 +73,18 @@ Set `env` as in the example, because Oxlint does not read it from `extends`. The
 | Writes tests that prove nothing  | `expect-expect`, `no-conditional-expect`, `no-disabled-tests`                    |
 | Makes files and functions grow   | `max-lines` (500), `complexity` (15), `max-params` (4), `max-depth` (3)          |
 | Uses effects for derived state   | `no-derived-state`, `set-state-in-effect`, other React Compiler and effect rules |
+
+The `nitro-ui` preset adds rules for mistakes that TypeScript does not find:
+
+| Mistake                                              | Rule                                       |
+| ---------------------------------------------------- | ------------------------------------------ |
+| Text or a numeric `0` outside `Text` crashes the app | `rn-no-raw-text`, `rn-no-falsy-and-render` |
+| An animation never starts                            | `nitro-ui/no-unstarted-animation`          |
+| A listener is never removed                          | `nitro-ui/no-lost-subscription`            |
+| `0xff0000` is not red, because the order is RGBA     | `nitro-ui/no-short-hex-color`              |
+| `process.env` gives `undefined`                      | `nitro-ui/no-dynamic-public-env`           |
+| An SF Symbol crashes on Android                      | `nitro-ui/no-ios-symbol-on-android`        |
+| Code imports a React Native package                  | `no-restricted-imports`                    |
 
 Type rules are less strict in tests. [Rule choices](docs/rule-choices.md) explains which rules are off, and why.
 

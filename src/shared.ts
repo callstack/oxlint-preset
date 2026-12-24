@@ -7,7 +7,7 @@ type Layered = 'jsPlugins' | 'overrides' | 'plugins' | 'rules';
 export type Preset = OxlintConfig & Required<Pick<OxlintConfig, 'env' | Layered>>;
 
 export const TESTS = [
-  '**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
+  '**/*.{test,spec,harness}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
   '**/__tests__/**/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
 ];
 export const TS = ['**/*.{ts,tsx,mts,cts}'];

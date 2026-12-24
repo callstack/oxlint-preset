@@ -43,6 +43,13 @@ const REACT = [
 const EXPECTED = {
   node: BASE,
   react: [...BASE, ...REACT],
+  'nitro-ui': [
+    ...BASE,
+    ...REACT,
+    'eslint(no-restricted-imports)',
+    'react-doctor(rn-no-falsy-and-render)',
+    'react-doctor(rn-no-raw-text)',
+  ],
   'react-native': [
     ...BASE,
     ...REACT,
@@ -82,6 +89,25 @@ test('comments need a reason, a link or an exported item', () => {
   assert.deepEqual(
     new Set(reports.map(({ message }) => message.split(/[.:]/u)[0])),
     new Set(['Comment not allowed', 'JSDoc not allowed here']),
+  );
+});
+
+test('the nitro-ui rules report only the bad code', () => {
+  const reports = diagnose('nitro-ui').filter(
+    ({ code, filename }) =>
+      /nitro\.tsx|star\.ios/u.test(filename) && /^nitro-ui|no-restricted-imports/u.test(code ?? ''),
+  );
+  const counts = Object.groupBy(reports, ({ code }) => code ?? '');
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(counts).map(([code, found]) => [code, found?.length])),
+    {
+      'eslint(no-restricted-imports)': 1,
+      'nitro-ui(no-dynamic-public-env)': 2,
+      'nitro-ui(no-ios-symbol-on-android)': 1,
+      'nitro-ui(no-lost-subscription)': 1,
+      'nitro-ui(no-short-hex-color)': 2,
+      'nitro-ui(no-unstarted-animation)': 1,
+    },
   );
 });
 

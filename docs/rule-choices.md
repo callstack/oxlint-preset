@@ -19,28 +19,24 @@ In tests, the rules for type escapes, file size, accessibility, colour literals,
 
 `no-excuses/no-comments` can permit JSDoc only on the public API, with `jsdoc: 'public'`. This is not the default here. Applications have no public API, and many libraries export build output. The rule then cannot find the source files without `entries`.
 
-## Use the presets with NitroUI
+## NitroUI rules
 
-[NitroUI](https://github.com/margelo/nitro-ui) has no preset, because only two rules are specific to it. Add them to the `react` preset, and turn off one rule for HTML text:
+The `nitro-ui` preset uses the React rules, but not the HTML rules of `react`. The `nitro-ui/*` rules are in this package, in `src/nitro-ui-plugin.ts`. Each rule comes from the [NitroUI documentation](https://github.com/margelo/nitro-ui/tree/main/docs/content/docs) or source code.
 
-```ts
-import react from '@callstack/oxlint-preset/react';
-import { defineConfig } from 'oxlint';
+- `no-lost-subscription` permits `addOnClosedListener`, because the documentation uses it without cleanup for a window.
+- `no-ios-symbol-on-android` is off in `.ios.*` files.
+- `no-restricted-imports` has an explicit list. Some packages with a `react-native-` name support NitroUI, such as `react-native-quick-crypto`. `@react-navigation/core` also works.
 
-export default defineConfig({
-  extends: [react],
-  env: react.env,
-  ignorePatterns: ['**/.nitro/**', '**/nitrogen/generated/**'],
-  rules: {
-    'react-doctor/rn-no-raw-text': 'error',
-    'react/no-unescaped-entities': 'off',
-    'no-restricted-imports': [
-      'error',
-      { patterns: ['react-native', 'react-native/*', '@react-navigation/*', 'expo', 'expo-*'] },
-    ],
-  },
-});
-```
+If you set `no-restricted-imports` in your project, your value replaces this list.
+
+We did not add these rules:
+
+| Idea                                   | Reason                                                                |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `useMemo` around gesture recognizers   | It is not necessary with React Compiler, which some NitroUI apps use. |
+| `iosRenderer="core-text"` for one line | It uses more memory, and NitroUI shows a warning in development.      |
+| `recyclingKey` on images in a `List`   | A lint rule cannot see reliably that a component is in a list row.    |
+| `crypto` without a package             | The NitroUI bundler reports it.                                       |
 
 ## Move from the Callstack ESLint preset
 

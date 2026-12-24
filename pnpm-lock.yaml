@@ -30,6 +30,9 @@ importers:
         specifier: 0.2.49
         version: 0.2.49(oxlint@1.99.0)
     devDependencies:
+      '@oxlint/plugins':
+        specifier: 1.99.0
+        version: 1.99.0
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8

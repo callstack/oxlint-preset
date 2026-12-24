@@ -2,10 +2,11 @@
   "name": "@callstack/oxlint-preset",
   "version": "0.0.0",
   "private": true,
-  "description": "Strict Oxlint presets for agentic coding in Node.js, React and React Native",
+  "description": "Strict Oxlint presets for agentic coding in Node.js, React, React Native and NitroUI",
   "keywords": [
     "agents",
     "callstack",
+    "nitro-ui",
     "oxlint",
     "oxlint-config",
     "react",
@@ -24,6 +25,10 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "default": "./dist/node.js"
+    },
+    "./nitro-ui": {
+      "types": "./dist/nitro-ui.d.ts",
+      "default": "./dist/nitro-ui.js"
     },
     "./react": {
       "types": "./dist/react.d.ts",
@@ -53,6 +58,7 @@
     "oxlint-plugin-react-native": "0.2.49"
   },
   "devDependencies": {
+    "@oxlint/plugins": "1.99.0",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "oxfmt": "^0.84.0",
