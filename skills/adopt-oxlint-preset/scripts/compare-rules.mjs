@@ -128,7 +128,10 @@ function compareRule(name, groups) {
 }
 
 const [before, after] = process.argv.slice(2).map((file) => readConfig(file));
-const linted = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
+const linted = execFileSync('git', ['ls-files', '-z'], {
+  encoding: 'utf8',
+  maxBuffer: Number.POSITIVE_INFINITY,
+})
   .split('\0')
   .filter((file) => SOURCE_FILE.test(file) && !isIgnored(before, file));
 const files = linted.filter((file) => !isIgnored(after, file));

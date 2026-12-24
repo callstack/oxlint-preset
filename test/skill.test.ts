@@ -55,6 +55,17 @@ test('check-baseline accepts an equal or smaller baseline', (context) => {
   assert.equal(check(cwd).status, 0);
 });
 
+test('check-baseline reads a baseline of more than 1 MiB', (context) => {
+  const cwd = createProject(context);
+  const paths = Array.from(
+    { length: 20_000 },
+    (_, index) => `src/${'folder/'.repeat(5)}${index}.ts`,
+  );
+  writeBaseline(cwd, Object.fromEntries(paths.map((name) => [name, { eqeqeq: { count: 1 } }])));
+  git(cwd, 'commit', '--quiet', '--all', '--message', 'large baseline');
+  assert.equal(check(cwd).status, 0);
+});
+
 test('check-baseline rejects a higher count', (context) => {
   const cwd = createProject(context);
   writeBaseline(cwd, { ...OLD, 'src/b.ts': { eqeqeq: { count: 2 } } });

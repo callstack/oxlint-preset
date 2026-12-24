@@ -5,7 +5,10 @@ const file = 'oxlint-suppressions.json';
 const base = process.argv[2] ?? 'origin/main';
 
 function git(...args) {
-  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8' });
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+    encoding: 'utf8',
+    maxBuffer: Number.POSITIVE_INFINITY,
+  });
 }
 
 const before = JSON.parse(git('show', [base, file].join(':./')));
