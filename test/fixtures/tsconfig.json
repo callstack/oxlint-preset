@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"noUncheckedIndexedAccess":true,"module":"preserve","target":"esnext","jsx":"react-jsx","noEmit":true,"skipLibCheck":true,"types":[]},"include":["src"]}

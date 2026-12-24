@@ -1,0 +1,313 @@
+import { JS, type Preset, setAll, TESTS, TS } from './shared.ts';
+
+const UNSAFE_VALUES = [
+  'typescript/no-unsafe-argument',
+  'typescript/no-unsafe-assignment',
+  'typescript/no-unsafe-call',
+  'typescript/no-unsafe-member-access',
+  'typescript/no-unsafe-return',
+  'typescript/no-unsafe-type-assertion',
+];
+
+const TYPE_ESCAPES = [
+  ...UNSAFE_VALUES,
+  'typescript/no-explicit-any',
+  'typescript/no-non-null-assertion',
+];
+
+const HIDDEN_TYPES = [
+  'quality/no-chained-type-assertions',
+  'quality/no-reflect-apply',
+  'quality/no-reflect-get',
+  'quality/no-unknown-returns',
+  'quality/no-unknown-type-aliases',
+  'quality/no-unsafe-dictionary-type',
+  'quality/no-widen-then-assert',
+  'typescript/no-empty-object-type',
+  'typescript/no-unsafe-declaration-merging',
+  'typescript/no-unsafe-function-type',
+  'typescript/no-wrapper-object-types',
+];
+
+const LEFTOVERS = [
+  'no-console',
+  'no-debugger',
+  'no-empty',
+  'no-empty-pattern',
+  'no-empty-static-block',
+  'no-extra-bind',
+  'no-extra-boolean-cast',
+  'no-unassigned-vars',
+  'no-unused-expressions',
+  'no-unused-labels',
+  'no-unused-private-class-members',
+  'no-useless-assignment',
+  'no-useless-catch',
+  'no-useless-escape',
+  'no-useless-rename',
+  'no-useless-return',
+  'typescript/no-deprecated',
+  'typescript/no-duplicate-type-constituents',
+  'typescript/no-unnecessary-parameter-property-assignment',
+  'typescript/no-unnecessary-type-assertion',
+  'typescript/no-unnecessary-type-constraint',
+  'typescript/no-useless-empty-export',
+  'unicorn/no-abusive-eslint-disable',
+  'unicorn/no-unnecessary-slice-end',
+  'unicorn/no-useless-promise-resolve-reject',
+  'unicorn/no-useless-spread',
+];
+
+const LOST_ERRORS = [
+  'no-async-promise-executor',
+  'no-ex-assign',
+  'no-throw-literal',
+  'no-unsafe-finally',
+  'prefer-promise-reject-errors',
+  'preserve-caught-error',
+  'promise/no-multiple-resolved',
+  'promise/no-return-in-finally',
+  'typescript/no-misused-promises',
+  'typescript/use-unknown-in-catch-callback-variable',
+];
+
+const BUGS = [
+  'array-callback-return',
+  'for-direction',
+  'no-case-declarations',
+  'no-compare-neg-zero',
+  'no-cond-assign',
+  'no-constant-binary-expression',
+  'no-constant-condition',
+  'no-control-regex',
+  'no-delete-var',
+  'no-dupe-else-if',
+  'no-duplicate-case',
+  'no-empty-character-class',
+  'no-eval',
+  'no-fallthrough',
+  'no-global-assign',
+  'no-implied-eval',
+  'no-invalid-regexp',
+  'no-irregular-whitespace',
+  'no-loss-of-precision',
+  'no-misleading-character-class',
+  'no-new-wrappers',
+  'no-nonoctal-decimal-escape',
+  'no-prototype-builtins',
+  'no-regex-spaces',
+  'no-self-assign',
+  'no-self-compare',
+  'no-shadow-restricted-names',
+  'no-sparse-arrays',
+  'no-unexpected-multiline',
+  'no-unsafe-optional-chaining',
+  'no-useless-backreference',
+  'oxc/approx-constant',
+  'oxc/bad-bitwise-operator',
+  'oxc/bad-char-at-comparison',
+  'oxc/bad-comparison-sequence',
+  'oxc/bad-min-max-func',
+  'oxc/bad-object-literal-comparison',
+  'oxc/bad-replace-all-arg',
+  'oxc/const-comparisons',
+  'oxc/double-comparisons',
+  'oxc/misrefactored-assign-op',
+  'oxc/missing-throw',
+  'oxc/number-arg-out-of-range',
+  'oxc/uninvoked-array-callback',
+  'require-yield',
+  'typescript/no-array-delete',
+  'typescript/no-duplicate-enum-values',
+  'typescript/no-extra-non-null-assertion',
+  'typescript/no-for-in-array',
+  'typescript/no-misused-new',
+  'typescript/no-misused-spread',
+  'typescript/no-non-null-asserted-nullish-coalescing',
+  'typescript/no-non-null-asserted-optional-chain',
+  'typescript/no-unsafe-unary-minus',
+  'typescript/require-array-sort-compare',
+  'unicorn/consistent-empty-array-spread',
+  'unicorn/no-array-fill-with-reference-type',
+  'unicorn/no-invalid-fetch-options',
+  'unicorn/no-invalid-remove-event-listener',
+  'use-isnan',
+  'valid-typeof',
+];
+
+const COMPILER_ERRORS = [
+  'constructor-super',
+  'getter-return',
+  'no-class-assign',
+  'no-const-assign',
+  'no-dupe-class-members',
+  'no-dupe-keys',
+  'no-func-assign',
+  'no-import-assign',
+  'no-new-native-nonconstructor',
+  'no-obj-calls',
+  'no-redeclare',
+  'no-setter-return',
+  'no-this-before-super',
+  'no-undef',
+  'no-unreachable',
+  'no-unsafe-negation',
+  'no-with',
+];
+
+const MODULES = [
+  'import/export',
+  'import/no-cycle',
+  'import/no-duplicates',
+  'import/no-self-import',
+  'typescript/no-import-type-side-effects',
+  'typescript/no-require-imports',
+  'typescript/triple-slash-reference',
+];
+
+const SLOW_CODE = ['oxc/no-accumulating-spread', 'quality/no-reduce-accumulator-copy'];
+
+const MODERN_SYNTAX = [
+  'no-array-constructor',
+  'no-var',
+  'object-shorthand',
+  'prefer-const',
+  'prefer-object-has-own',
+  'typescript/prefer-as-const',
+  'typescript/prefer-namespace-keyword',
+  'typescript/prefer-optional-chain',
+  'unicorn/catch-error-name',
+  'unicorn/no-hex-escape',
+  'unicorn/no-magic-array-flat-depth',
+  'unicorn/no-typeof-undefined',
+  'unicorn/prefer-array-flat-map',
+  'unicorn/prefer-array-index-of',
+  'unicorn/prefer-array-some',
+  'unicorn/prefer-at',
+  'unicorn/prefer-import-meta-properties',
+  'unicorn/prefer-native-coercion-functions',
+  'unicorn/prefer-node-protocol',
+  'unicorn/prefer-number-properties',
+  'unicorn/prefer-optional-catch-binding',
+  'unicorn/prefer-set-size',
+  'unicorn/prefer-single-call',
+  'unicorn/prefer-string-replace-all',
+  'unicorn/prefer-string-slice',
+  'unicorn/text-encoding-identifier-case',
+];
+
+const WEAK_TESTS = [
+  'jest/no-conditional-expect',
+  'jest/no-disabled-tests',
+  'jest/no-focused-tests',
+  'jest/no-identical-title',
+  'no-only-tests/no-only-tests',
+  'vitest/require-awaited-expect-poll',
+];
+
+const ASSERTIONS = ['expect', 'expect*', 'assert', 'assert*', 'assert.*', 't.assert.*'];
+
+const RELAXED_IN_TESTS = [...TYPE_ESCAPES, 'max-lines', 'typescript/no-unnecessary-type-assertion'];
+
+const config: Preset = {
+  categories: { correctness: 'off' },
+  env: { browser: true, builtin: true, es2024: true, node: true },
+  jsPlugins: [
+    { name: 'quality', specifier: import.meta.resolve('@nkzw/oxlint-config/quality/index.js') },
+    { name: 'no-only-tests', specifier: import.meta.resolve('eslint-plugin-no-only-tests') },
+  ],
+  options: { reportUnusedDisableDirectives: 'error', typeAware: true, typeCheck: true },
+  overrides: [
+    {
+      files: TS,
+      rules: {
+        ...setAll(COMPILER_ERRORS, 'off'),
+        'no-throw-literal': 'off',
+        'prefer-promise-reject-errors': 'off',
+        'prefer-rest-params': 'error',
+        'prefer-spread': 'error',
+        'typescript/only-throw-error': 'error',
+      },
+    },
+    { files: JS, rules: setAll(UNSAFE_VALUES, 'off') },
+    {
+      files: TESTS,
+      rules: {
+        ...setAll(WEAK_TESTS, 'error'),
+        ...setAll(RELAXED_IN_TESTS, 'off'),
+        'jest/expect-expect': ['error', { assertFunctionNames: ASSERTIONS }],
+        'jest/valid-expect': ['error', { maxArgs: 2 }],
+      },
+    },
+  ],
+  plugins: ['typescript', 'import', 'oxc', 'promise', 'unicorn', 'vitest', 'jest', 'node'],
+  rules: {
+    ...setAll(
+      [
+        ...TYPE_ESCAPES,
+        ...HIDDEN_TYPES,
+        ...LEFTOVERS,
+        ...LOST_ERRORS,
+        ...BUGS,
+        ...COMPILER_ERRORS,
+        ...MODULES,
+        ...SLOW_CODE,
+        ...MODERN_SYNTAX,
+      ],
+      'error',
+    ),
+
+    eqeqeq: ['error', 'always', { null: 'ignore' }],
+    'no-restricted-globals': [
+      'error',
+      'event',
+      'name',
+      'length',
+      'status',
+      'parent',
+      'top',
+      'self',
+      'find',
+      'close',
+      'open',
+    ],
+    'no-unused-vars': [
+      'error',
+      {
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_',
+        fix: { imports: 'safe-fix', variables: 'off' },
+      },
+    ],
+    'no-warning-comments': ['error', { terms: ['@nocommit'] }],
+    'prefer-arrow-callback': ['error', { allowNamedFunctions: true }],
+    'typescript/await-thenable': ['error', { allowMixedPromiseArrays: true }],
+    'typescript/ban-ts-comment': [
+      'error',
+      { 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' },
+    ],
+    'typescript/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
+    'typescript/no-floating-promises': [
+      'error',
+      {
+        allowForKnownSafeCalls: [
+          { from: 'package', name: ['test', 'it', 'describe', 'suite'], package: 'node:test' },
+        ],
+      },
+    ],
+    'typescript/prefer-promise-reject-errors': ['error', { allowThrowingAny: true }],
+    'typescript/return-await': ['error', 'error-handling-correctness-only'],
+    'typescript/switch-exhaustiveness-check': [
+      'error',
+      { allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: true },
+    ],
+
+    complexity: ['error', { max: 15 }],
+    'max-depth': ['error', { max: 3 }],
+    'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+    'max-params': ['error', { max: 4 }],
+  },
+};
+
+export default config;
