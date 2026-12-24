@@ -12,6 +12,8 @@ export const REJECTED: Record<string, string> = {
   'typescript/array-type': `${STYLE} agent-device turned it off.`,
   'unicorn/consistent-function-scoping': 'agent-device turned it off.',
   'unicorn/numeric-separators-style': `${STYLE} agent-device turned it off.`,
+  'unicorn/prefer-at':
+    'Its fix adds undefined to the type, and needs lib es2022. Both can break the type check.',
   'unicorn/prefer-string-raw': STYLE,
   'unicorn/prefer-structured-clone': HERMES,
   'unicorn/prefer-top-level-await': HERMES,

@@ -31,10 +31,10 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 
 | Preset         | Use it for                                    | Active rules |
 | -------------- | --------------------------------------------- | ------------ |
-| `node`         | TypeScript and Node.js                        | 185          |
-| `react`        | React on the web                              | 237          |
-| `nitro-ui`     | NitroUI apps, without rules for HTML          | 233          |
-| `react-native` | React Native and Expo, without rules for HTML | 250          |
+| `node`         | TypeScript and Node.js                        | 184          |
+| `react`        | React on the web                              | 236          |
+| `nitro-ui`     | NitroUI apps, without rules for HTML          | 232          |
+| `react-native` | React Native and Expo, without rules for HTML | 249          |
 
 The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
@@ -137,6 +137,20 @@ overrides: [
 ],
 ```
 
+### Console
+
+`no-console` finds debug output that an agent forgets to remove. If your project must write to the console, put the calls in one logger, and give a reason there:
+
+```ts
+// src/logger.ts
+export const logger = {
+  warn: (message: string) => {
+    // oxlint-disable-next-line no-console -- the logger is the only place that writes to the console
+    console.warn(message);
+  },
+};
+```
+
 ## Add a preset to existing code
 
 Expect many reports at first. React Native Testing Library has 527 in 199 files, and 284 of them are comments.
@@ -149,7 +163,7 @@ Expect many reports at first. React Native Testing Library has 527 in 199 files,
 
 - React and React Native rules from JS plugins do not run on plain `.ts` files, except `use*.ts` and `*styles.ts`. This keeps large repositories fast.
 - `react/refs` reports the builder API of `react-native-gesture-handler`.
-- The automatic fix of `prefer-at` can cause a type error if `noUncheckedIndexedAccess` is off in `tsconfig.json`.
+- The automatic fixes of `prefer-string-replace-all` and `prefer-object-has-own` need `lib` ES2022 or later in `tsconfig.json`. If your `lib` is older, turn these rules off before you run `oxlint --fix`.
 - Oxlint has no `import/no-extraneous-dependencies` rule, which the Callstack ESLint preset uses.
 - Oxlint JS plugins are in alpha, so a new Oxlint version can break a plugin.
 

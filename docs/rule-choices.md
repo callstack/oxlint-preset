@@ -6,12 +6,13 @@ The rule list of the presets is explicit, so an update of another preset cannot 
 
 We tested the presets on Callstack code, and turned off the rules that gave false reports or bad repairs.
 
-| Rule                            | Reason                                                                                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `no-unnecessary-condition`      | TypeScript does not see that a callback changes a variable. In React Native Testing Library, the rule reports `while (!finished)` in `waitFor`. A "repair" can break the code. |
-| `require-await`                 | An agent can add a useless `await` to satisfy it.                                                                                                                              |
-| `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                   |
-| `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                              |
+| Rule                            | Reason                                                                                                                                                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-unnecessary-condition`      | TypeScript does not see that a callback changes a variable. In React Native Testing Library, the rule reports `while (!finished)` in `waitFor`. A "repair" can break the code.                            |
+| `prefer-at`                     | Its automatic fix changes `items[items.length - 1]` to `items.at(-1)`. This adds `undefined` to the type if `noUncheckedIndexedAccess` is off. It also needs `lib` ES2022. Both can break the type check. |
+| `require-await`                 | An agent can add a useless `await` to satisfy it.                                                                                                                                                         |
+| `import/no-namespace`           | React Native Testing Library uses `import * as React`, and agent-device turned the rule off.                                                                                                              |
+| `react-native/no-inline-styles` | It is a warning in the Callstack ESLint preset, and these presets have no warnings. Colour literals are an error.                                                                                         |
 
 In tests, the rules for type escapes, file size, accessibility, colour literals, raw text, React Compiler and effects are off.
 
