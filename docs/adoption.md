@@ -15,18 +15,16 @@ The work has three parts:
 | Pull request | Steps                                                                                         |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | First        | [Steps 1 to 5](#1-install-the-preset), with one commit for each step. Lint passes at the end. |
-| Second       | [Step 6](#6-check-the-baseline-in-ci), after the first pull request is merged.                |
+| Second       | [Step 6](#6-check-the-baseline-in-ci), if you have a baseline, after the first merge.         |
 | Later        | [Step 7](#7-repair-one-rule-at-a-time), with one pull request for each rule.                  |
 
 ## 1. Install the preset
 
-Start with the section that describes your project. Then run `npx oxlint`, and continue with [step 2](#2-apply-the-automatic-fixes).
+Start with the section that describes your project. Then do [Run lint in CI](#run-lint-in-ci), which applies to all projects.
 
 ### You have no linter
 
 Follow [Get started](../README.md#get-started). Make sure that `.gitignore` contains `node_modules` and your build folders, because Oxlint uses it to skip files.
-
-If you have only a few reports, repair them now. You do not need a baseline.
 
 ### You use ESLint
 
@@ -41,7 +39,7 @@ If you have only a few reports, repair them now. You do not need a baseline.
    Compare the file with the output of `npx oxlint --print-config`. Add a missing rule to `rules` only if your project needs it. [Rule choices](rule-choices.md) explains why some rules are off. Then delete `eslint-rules.json`.
 
 4. Check if ESLint also formats your code. `@callstack/eslint-config` runs Prettier as a rule. If you use it, add a separate `prettier --check` or `oxfmt --check` command.
-5. Change the `lint` script, CI, Git hooks and editor settings to Oxlint. Then remove ESLint, its plugins and its configuration.
+5. Change Git hooks and editor settings to Oxlint. Then remove ESLint, its plugins and its configuration.
 
 Your `eslint-disable` comments continue to work, also with names such as `@typescript-eslint/no-explicit-any`.
 
@@ -55,6 +53,14 @@ Your `eslint-disable` comments continue to work, also with names such as `@types
 6. Compare `npx oxlint --print-config` with `rules-before.json`. Add a lost rule again only if your project needs it.
 
 For example, `test-renderer` had 139 active rules of its own, and the `node` preset has all but 12 of them.
+
+### Run lint in CI
+
+1. Set the `lint` script in `package.json` to `oxlint`. If the project has an ESLint script, replace it.
+2. Run this script in CI for every pull request.
+3. Make it a required check in the branch protection of `main`, after the first pull request is merged.
+
+All later steps depend on this check. The baseline only permits old reports, and the script in step 6 only compares numbers. Neither of them finds a new report without lint.
 
 ## 2. Apply the automatic fixes
 
@@ -76,6 +82,13 @@ A baseline records rules only. Two types of reports stay, and you must repair th
     options: { typeCheck: false },
   });
   ```
+
+### If you have only a few reports
+
+Repair them now. If `npx oxlint` then passes, you do not need a baseline:
+
+- Skip steps 4, 6 and 7. Lint in CI is sufficient.
+- In [step 5](#5-tell-agents-not-to-change-the-baseline), use only the first three lines.
 
 ## 4. Record the baseline
 
@@ -106,20 +119,22 @@ When a new report appears, Oxlint prints this advice:
 Run `oxlint --suppress-all` to update the suppressions file.
 ```
 
-An agent can follow it, and hide its own mistakes. Tell your agents not to do this. Add these lines to `AGENTS.md` or `CLAUDE.md`:
+An agent can follow it, and hide its own mistakes. Tell your agents not to do this. Add these lines to `AGENTS.md` or `CLAUDE.md`. Without a baseline, use only the first three:
 
 ```md
 ## Lint
 
 - Before you finish a task, run `npx oxlint` from the repository root. Repair all new reports.
+- Do not turn off rules, and do not add disable comments. If a rule is wrong for the code, stop and explain why.
+- Do not delete a comment only to pass lint. First move its information to a name, a type or a test. If this is not possible, ask.
 - Do not run `oxlint --suppress-all`, although Oxlint suggests it. Do not add entries to `oxlint-suppressions.json`, and do not increase its numbers.
 - If you repair old reports, run `npx oxlint --prune-suppressions`, then run `npx oxlint` again.
 - If you rename a file, change its path in `oxlint-suppressions.json`.
-- Do not turn off rules, and do not add disable comments. If a rule is wrong for the code, stop and explain why.
-- Do not delete a comment only to pass lint. First move its information to a name, a type or a test. If this is not possible, ask.
 ```
 
 ## 6. Check the baseline in CI
+
+Skip this step if you have no baseline.
 
 Agents do not always obey instructions, so also check the baseline in CI. Do this in a second pull request, because the script compares the baseline with the one on `main`.
 
@@ -195,12 +210,9 @@ Use one pull request for each rule. If a rule has many reports, use one pull req
    writeFileSync(file, `${JSON.stringify(baseline, null, 2)}\n`);
    ```
 
-   Use the rule name from the baseline, and end the folder with `/`:
-
-   ```sh
-   node scripts/unsuppress.mjs typescript/no-explicit-any
-   node scripts/unsuppress.mjs typescript/no-explicit-any src/cart/
-   ```
+   Use the rule name from the baseline. Run only one of these commands:
+   - For the full repository: `node scripts/unsuppress.mjs typescript/no-explicit-any`
+   - For one folder, with `/` at the end: `node scripts/unsuppress.mjs typescript/no-explicit-any src/cart/`
 
 2. Repair the reports of this rule, until `npx oxlint` does not show them. Lint can still fail, because a repair can also remove old reports of other rules.
 3. Run `npx oxlint --prune-suppressions`.
@@ -218,6 +230,8 @@ Start with the rules that find real bugs:
 | 6     | Comments            | `no-excuses/no-comments`                                              | Read each deleted comment. Some explain a real constraint, and an agent can lose it. |
 
 You do not have to reach zero. The baseline already limits new reports, so stop when a repair costs more than it gives.
+
+When the baseline is empty (`{}`), delete it in one pull request, together with the two scripts, their CI step, and the baseline lines in `AGENTS.md` or `CLAUDE.md`.
 
 If the repairs of a rule make your code worse, [turn the rule off](../README.md#change-a-rule) and write the reason in the commit message.
 
@@ -239,16 +253,17 @@ https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
 Find out if the project has no linter, ESLint, or another Oxlint configuration,
 and choose the preset that fits the stack. Do only steps 1 to 5, on one branch,
 with one commit for each step. Run the type check and the tests after step 2.
-Lint must pass after step 4.
+Lint must pass at the end, and it must run in CI for every pull request.
+If you have fewer than 20 reports after step 2, repair them and skip step 4.
 
 Do not turn off rules without my approval.
 At the end, tell me:
 - the rules that the project had before and does not have now
-- the number of reports in the baseline for each rule
+- the number of reports in the baseline for each rule, or that there is no baseline
 - the rules that you recommend to repair first, or to turn off, with reasons
 ```
 
-After you merge it:
+After you merge it, and only if the project has a baseline:
 
 ```text
 Do step 6 of https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
@@ -256,7 +271,7 @@ on a new branch from main. Show that the check fails when a count in the baselin
 increases, and that it passes without a change.
 ```
 
-Then, for each rule:
+Then, for each rule in the baseline:
 
 ```text
 Do step 7 of https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md
