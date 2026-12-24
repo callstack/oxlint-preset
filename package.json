@@ -1,6 +1,6 @@
 {
   "name": "@callstack/oxlint-preset",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Strict Oxlint presets for agentic coding in Node.js, React, React Native and NitroUI",
   "keywords": [
     "agents",
