@@ -1,0 +1,87 @@
+{
+  "name": "@callstack/oxlint-preset",
+  "version": "0.0.0",
+  "description": "Strict Oxlint presets for agentic coding in Node.js, React, React Native and NitroUI",
+  "keywords": [
+    "agents",
+    "callstack",
+    "nitro-ui",
+    "oxlint",
+    "oxlint-config",
+    "react",
+    "react-native"
+  ],
+  "homepage": "https://github.com/callstack/oxlint-preset#readme",
+  "bugs": "https://github.com/callstack/oxlint-preset/issues",
+  "license": "MIT",
+  "author": "Callstack",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/callstack/oxlint-preset.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./nitro-ui": {
+      "types": "./dist/nitro-ui.d.ts",
+      "default": "./dist/nitro-ui.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./react-native": {
+      "types": "./dist/react-native.d.ts",
+      "default": "./dist/react-native.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "prepack": "pnpm build",
+    "prepublishOnly": "pnpm validate",
+    "release": "release-it",
+    "test": "node --test \"test/*.test.ts\"",
+    "upstream": "node scripts/upstream.ts",
+    "validate": "pnpm format:check && pnpm lint && pnpm test"
+  },
+  "dependencies": {
+    "@nkzw/eslint-plugin": "3.0.0",
+    "@nkzw/oxlint-config": "4.2.1",
+    "eslint-plugin-no-only-tests": "3.4.0",
+    "eslint-plugin-react-native-a11y": "3.5.1",
+    "oxlint-plugin-no-excuses": "0.1.1",
+    "oxlint-plugin-react-doctor": "0.9.23",
+    "oxlint-plugin-react-native": "0.2.49"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.99.0",
+    "@release-it/conventional-changelog": "^12.0.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "release-it": "^21.3.0",
+    "tsrs": "^7.1.0",
+    "typescript": "^7.1.2"
+  },
+  "peerDependencies": {
+    "oxlint": "^1.99.0",
+    "tsrs": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@10.28.0"
+}
