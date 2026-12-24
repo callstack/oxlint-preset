@@ -150,7 +150,9 @@ test('the web preset reports elements that a keyboard cannot use', () => {
 test('each platform has its own globals', () => {
   const missing = (name: string) =>
     diagnose(name)
-      .filter(({ code }) => code === 'eslint(no-undef)')
+      .filter(
+        ({ code, filename }) => code === 'eslint(no-undef)' && filename.endsWith('globals.js'),
+      )
       .map(({ message }) => message.split("'")[1] ?? '')
       .toSorted((a, b) => a.localeCompare(b));
   assert.deepEqual(missing('node'), ['__DEV__', 'document', 'requestAnimationFrame']);
@@ -200,6 +202,22 @@ test('mobile code cannot use browser storage or Node.js globals', () => {
   assert.equal(restricted('node', 'src/mobile.js'), 0);
 });
 
+test('mobile code cannot reach missing globals through globalThis', () => {
+  for (const name of ['react-native', 'nitro-ui']) {
+    const found = codesFor(name, 'global-object.ts');
+    assert.equal(found.filter((code) => code === 'eslint(no-restricted-globals)').length, 4);
+  }
+});
+
+test('web files in a mobile app have browser globals', () => {
+  for (const name of ['react-native', 'nitro-ui']) {
+    const undefinedNames = diagnose(name)
+      .filter(({ filename }) => filename.endsWith('screen.web.js'))
+      .map(({ code, message }) => `${code ?? ''} ${message}`);
+    assert.deepEqual(undefinedNames, ["eslint(no-undef) '__dirname' is not defined."]);
+  }
+});
+
 test('hooks cannot read the window size once', () => {
   assert.ok(codesFor('react-native', 'useWidth.ts').includes('react-doctor(rn-no-dimensions-get)'));
 });
@@ -213,8 +231,11 @@ test('an event handler can catch its errors', () => {
   assert.deepEqual(codesFor('react', 'saved.tsx'), []);
 });
 
-test('react/refs reports the gesture-handler builder', () => {
-  assert.ok(codesFor('react-native', 'gesture.tsx').includes('react(refs)'));
+test('known limit: react/refs reports the gesture-handler builder', () => {
+  assert.ok(
+    codesFor('react-native', 'gesture.tsx').includes('react(refs)'),
+    'Oxlint fixed this false report. Delete this test and the limit in README.md.',
+  );
 });
 
 test('the fix for an unused import keeps its side effects', () => {

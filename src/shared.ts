@@ -42,11 +42,16 @@ export const UNCLEAR_GLOBALS = [
   'open',
 ];
 
-const NOT_ON_MOBILE = ['__dirname', '__filename', 'Buffer', 'localStorage', 'sessionStorage'].map(
-  (name) => ({ message: 'It does not exist in a mobile app.', name }),
-);
+const NOT_ON_MOBILE = [
+  '__dirname',
+  '__filename',
+  'Buffer',
+  'document',
+  'localStorage',
+  'sessionStorage',
+].map((name) => ({ message: 'It does not exist in a mobile app.', name }));
 
-const TOOLS = ['**/*.config.*', '**/.*rc.*', '**/scripts/**', '**/*.web.*'];
+const TOOLS = ['**/*.config.*', '**/.*rc.*', '**/scripts/**'];
 
 export const mobileGlobals: { overrides: Array<Override>; rules: Rules } = {
   overrides: [
@@ -61,9 +66,20 @@ export const mobileGlobals: { overrides: Array<Override>; rules: Rules } = {
       },
     },
     {
+      env: { browser: true, node: false },
+      files: ['**/*.web.*'],
+      globals: { process: 'readonly' },
+      rules: { 'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS] },
+    },
+    {
       files: [...TOOLS, ...TESTS],
       rules: { 'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS] },
     },
   ],
-  rules: { 'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS, ...NOT_ON_MOBILE] },
+  rules: {
+    'no-restricted-globals': [
+      'error',
+      { checkGlobalObject: true, globals: [...UNCLEAR_GLOBALS, ...NOT_ON_MOBILE] },
+    ],
+  },
 };

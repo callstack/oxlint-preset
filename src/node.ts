@@ -229,11 +229,15 @@ const WEAK_TESTS = [
 const ASSERTIONS = ['expect', 'expect*', 'assert', 'assert*', 'assert.*', 't.assert.*'];
 
 const RELAXED_IN_TESTS = [
-  ...UNSAFE_VALUES.filter((rule) => rule !== 'typescript/no-unsafe-call'),
   'max-lines',
   'typescript/no-non-null-assertion',
   'typescript/no-unnecessary-type-assertion',
+  'typescript/no-unsafe-argument',
+  'typescript/no-unsafe-assignment',
   'typescript/no-unsafe-class-instance-assignment',
+  'typescript/no-unsafe-member-access',
+  'typescript/no-unsafe-return',
+  'typescript/no-unsafe-type-assertion',
   'typescript/unbound-method',
 ];
 

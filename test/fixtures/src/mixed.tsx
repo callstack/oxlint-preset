@@ -20,9 +20,16 @@ export function Screen({ onDone }: { onDone: () => void }) {
   };
   return (
     <View onPress={press} ref={ref}>
-      <Chart color={0x778899} settings={settings.color} />
+      <Chart color={0x778899} settings={settings.color} image={{ sfSymbol: 'star' }} />
       <Text style={styles.title}>Title</Text>
       <Card color={0xaabbcc} />
+      <View
+        onPress={() => {
+          const event = { color: 0x334455 };
+          onDone();
+          return event;
+        }}
+      />
     </View>
   );
 }

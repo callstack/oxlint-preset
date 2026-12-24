@@ -45,8 +45,9 @@ We also tested these rules, and did not add them:
 The `nitro-ui` preset uses the React rules, but not the HTML rules of `react`. The `nitro-ui/*` rules are in this package, in `src/nitro-ui-plugin.ts`. Each rule comes from the [NitroUI documentation](https://github.com/margelo/nitro-ui/tree/main/docs/content/docs) or source code.
 
 - `no-lost-subscription` permits `addOnClosedListener`, because the documentation uses it without cleanup for a window.
-- `no-lost-subscription` and `no-unstarted-animation` ignore objects that come from other imports, such as an analytics package.
-- `no-short-hex-color` reports only a color that reaches a JSX attribute of a UI component.
+- The rules use names and imports, not types. A report can thus be false. If it is, add a disable line with a reason.
+- `no-lost-subscription` and `no-unstarted-animation` ignore objects that come from other imports, such as an analytics package. They can report an object of your own that has a method with the same name.
+- `no-short-hex-color` looks for colors in JSX attributes, and in variables that a JSX attribute uses. If one property of a `styles` object is used, the rule checks all its colors.
 - `no-ios-symbol-on-android` is off in `.ios.*` files.
 - `no-restricted-imports` has an explicit list. Some packages with a `react-native-` name support NitroUI, such as `react-native-quick-crypto`. `@react-navigation/core` also works.
 

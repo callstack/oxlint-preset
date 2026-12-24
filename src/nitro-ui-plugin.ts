@@ -5,6 +5,7 @@ type Node = ESTree.Node;
 const COLOR_PROP = /^(?:background|color|colors|\w+Color)$/u;
 const SHORT_HEX = /^0x[\da-f]{1,6}$/iu;
 const SUBSCRIBE = /^addOn\w+Listener$/u;
+const EVENT_PROP = /^on[A-Z]/u;
 const RETURNS_STYLES = /^(?:create|map|select|useMemo)$/u;
 const PUBLIC_KEY = 'NITRO_PUBLIC_';
 
@@ -124,6 +125,7 @@ const isUsedInUi = (context: Context, variable: Variable) =>
 
 const isInUi = (context: Context, start: Node, canFollow = true): boolean => {
   for (let node: Node | null = start; node; node = node.parent) {
+    if (node.type === 'JSXAttribute' && EVENT_PROP.test(nameOf(node.name) ?? '')) return false;
     if (node.type === 'JSXAttribute' || node.type === 'JSXSpreadAttribute') {
       return isUiElement(context, node);
     }
@@ -167,8 +169,10 @@ const plugin: Plugin = {
     ),
     'no-ios-symbol-on-android': rule(
       'Android throws for an SF Symbol. Use `Platform.select` with a Material Symbol or an image for Android, or move the code to an `.ios.tsx` file.',
-      (report) => ({
-        JSXAttribute({ name, value }) {
+      (report, context) => ({
+        JSXAttribute(node) {
+          const { name, value } = node;
+          if (!isUiElement(context, node)) return;
           if (nameOf(name) !== 'image' || value?.type !== 'JSXExpressionContainer') return;
           const { expression } = value;
           if (expression.type !== 'ObjectExpression') return;

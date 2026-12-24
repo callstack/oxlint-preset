@@ -166,7 +166,7 @@ Expect many reports at first. React Native Testing Library has 565 in 199 files,
 - The rules for React Native styles and `rn-no-dimensions-get` do not run on plain `.ts` files, except `*styles.ts`. This keeps large repositories fast.
 - `rn-no-legacy-shadow-styles` needs React Native 0.76 or later with the New Architecture. Turn it off for older versions.
 - `rn-reanimated-4-no-removed-api` needs Reanimated 4. Turn it off for Reanimated 3. The [compatibility table](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/) shows which React Native versions work with Reanimated 4.
-- The mobile presets report `Buffer`, `__dirname`, `__filename`, `localStorage` and `sessionStorage`, except in tests, `*.config.*`, `*.web.*` and `scripts` folders. In a repository that also has Node.js packages, use the `node` preset for them.
+- The mobile presets report `Buffer`, `__dirname`, `__filename`, `document`, `localStorage` and `sessionStorage`, except in tests, `*.config.*` and `scripts` folders. In `*.web.*` files, browser globals are permitted. In a repository that also has Node.js packages, use the `node` preset for them.
 - The `nitro-ui/*` rules, except `no-dynamic-public-env`, run only in files that import a `nitro-ui-*` package. They do not see a file that contains only colors, or a file that gets NitroUI components only from your own modules.
 - `void save()` satisfies the promise rules, but it does not handle an error. Write `save().catch(reportError)` if the error is important.
 - `react/refs` reports the builder API of `react-native-gesture-handler`.
