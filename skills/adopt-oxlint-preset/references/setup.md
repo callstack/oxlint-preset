@@ -60,7 +60,7 @@ Check that `.gitignore` contains `node_modules` and the build folders, because O
    npx @oxlint/migrate eslint.config.mjs --replace-eslint-comments --output-file <temp-folder>/unused.json
    ```
 
-   The command also changes files that ESLint ignored, such as separate projects in `examples`. Restore those files.
+   The command also changes files that the old lint script did not read, such as separate projects in `examples`. Restore those files.
 
 3. Check if ESLint also formats the code. `@callstack/eslint-config` runs Prettier as a rule. If the project uses it, add a `prettier --check` or `oxfmt --check` command.
 4. Change Git hooks and editor settings to Oxlint. Then remove ESLint, its plugins, its configuration, its cache file, and its entries in `resolutions` or `overrides`.
