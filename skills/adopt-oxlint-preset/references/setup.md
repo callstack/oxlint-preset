@@ -30,7 +30,7 @@ Save the files outside the repository, for example in a temporary folder. Also s
    | NitroUI                                                                                         | `nitro-ui`     |
 
 2. If the project uses Oxlint, remove its old configuration file. Oxlint stops if a folder has both `.oxlintrc.json` and `oxlint.config.ts`, and a JSON configuration cannot extend the preset.
-3. Install `@callstack/oxlint-preset`, `oxlint` and `tsrs` as development dependencies. If the project pins an exact `oxlint` version of 1.99.0 or later, keep the pin. If the package manager refuses a package because it is too new, ask the user before you add an exception. Ask one time for all packages, because it can also refuse plugins of the preset, such as `oxlint-plugin-no-excuses`.
+3. Install `@callstack/oxlint-preset`, `oxlint` and `tsrs` as development dependencies. If the project pins an exact `oxlint` version of 1.99.0 or later, keep the pin. If the package manager refuses a package because it is too new, ask the user before you add an exception. It can name only one package at a time, so first find the other new packages in the dependencies of the preset: `npm view <package> time dependencies`. Ask for all of them together, and permit only the exact versions. If the user refuses, undo your changes and stop.
 4. Create `oxlint.config.ts`. If `package.json` does not have `"type": "module"`, name it `oxlint.config.mts`, because Node.js prints a warning for the other name:
 
    ```ts
