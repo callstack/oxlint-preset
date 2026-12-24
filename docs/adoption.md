@@ -1,6 +1,6 @@
 # Adopt a preset in an existing project
 
-A strict preset reports many problems in existing code. You do not have to repair them before you start. We recommend to **enable all rules immediately, and record the existing reports in a baseline**. Lint then passes, and fails when a file gets more reports of a rule.
+A strict preset reports many problems in existing code. You do not have to repair them before you start. We recommend to **enable all rules immediately, and record the existing reports in a baseline**. Lint then passes, and fails when a file gets more reports of a rule. It also fails after you repair a report, until you run `npx oxlint --prune-suppressions`.
 
 This is important if agents write your code. Agents copy the code around them, so a partly strict configuration teaches them the wrong patterns.
 
