@@ -34,6 +34,6 @@ for (const [path, rules] of Object.entries(after)) {
 
 if (increases.length > 0) {
   throw new Error(
-    `The baseline increased. Repair the code instead. If you did not change these files, update the branch.\n${increases.join('\n')}`,
+    `The baseline increased. Repair the code instead. If you did not change these files, update the branch. If the increase is correct, a maintainer must accept it.\n${increases.join('\n')}`,
   );
 }

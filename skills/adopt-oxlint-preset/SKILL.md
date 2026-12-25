@@ -33,7 +33,7 @@ Follow the Git and pull request rules of the repository. If they permit it, make
 ## Part B: Check the baseline in CI
 
 1. Copy [check-baseline.mjs](scripts/check-baseline.mjs) to `scripts/` in the lint folder. It compares the baseline with the one on `origin/main`, or on the Git ref in its first argument. It fails if the count of a rule increases in a file. Run the formatter of the project on it.
-2. Run it in CI after lint, from the lint folder, and only for pull requests. Fetch the default branch first. In a shallow checkout, which is the default in GitHub Actions, use `git fetch --depth=1 origin +main:refs/remotes/origin/main`. In a full clone, use `git fetch origin main`, because `--depth` removes its history. Check out the merge commit of the pull request, not the head of its branch. `actions/checkout` does this by default. Else the check fails for old branches after a repair on `main`.
+2. Run it in CI in its own job, from the lint folder, and only for pull requests. Tell the user not to make this job a required check. If an increase is correct, for example after a preset update that adds rules, a maintainer can then merge although the job fails. Keep lint as a required check. Fetch the default branch first. In a shallow checkout, which is the default in GitHub Actions, use `git fetch --depth=1 origin +main:refs/remotes/origin/main`. In a full clone, use `git fetch origin main`, because `--depth` removes its history. Check out the merge commit of the pull request, not the head of its branch. `actions/checkout` does this by default. Else the check fails for old branches after a repair on `main`.
 3. Show that it passes without a change, and fails after you increase a count. Then undo the increase.
 
 ## Part C: Repair old reports

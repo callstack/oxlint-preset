@@ -21,7 +21,7 @@ The skill works for projects with no linter, with ESLint, or with other Oxlint r
 ## What to expect
 
 1. **First pull request:** adds the preset, applies the automatic fixes, records the baseline in `oxlint-suppressions.json`, and adds lint rules for your agents. After you merge it, make lint a required check.
-2. **Second pull request:** adds a CI check that fails if a count in the baseline increases.
+2. **Second pull request:** adds a CI check that fails if a count in the baseline increases. Do not make this check required, so that a maintainer can accept a correct increase.
 3. **Later pull requests:** repair the old reports. A small repository needs a few, by topic. A large one needs one for each rule. Start with the rules that find bugs.
 
 You do not have to repair everything. Stop when a repair costs more than it gives. If you have only a few simple reports at the start, the agent repairs them immediately. You then do not need a baseline.
