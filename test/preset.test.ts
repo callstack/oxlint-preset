@@ -165,6 +165,17 @@ test('CommonJS files can use require', () => {
   assert.deepEqual(codesFor('node', 'tool.cjs'), []);
 });
 
+test('JavaScript and TypeScript files use rest parameters, spread and plain functions', () => {
+  const expected = [
+    'eslint(prefer-rest-params)',
+    'eslint(prefer-spread)',
+    'unicorn(no-static-only-class)',
+  ];
+  for (const end of ['old-syntax.js', 'old-syntax.ts']) {
+    assert.deepEqual(new Set(codesFor('node', end)), new Set(expected));
+  }
+});
+
 test('tests for one platform are tests, but they cannot use any', () => {
   assert.deepEqual(codesFor('node', 'user.test.native.ts'), []);
   assert.deepEqual(codesFor('node', 'user.native.ts'), ['typescript(no-non-null-assertion)']);

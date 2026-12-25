@@ -67,6 +67,29 @@ We did not add these rules:
 
 Old `eslint-disable` comments for rules that no longer run, such as `promise/*`, are reported as unused. Remove them. Flow and formatting rules are not included.
 
+These rules from the Callstack ESLint preset or from `typescript-eslint` strict have a counterpart:
+
+| Old rule                         | What finds the problem now                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `promise/catch-or-return`        | `typescript/no-floating-promises`. It uses types, so it also finds calls without `.then()`.           |
+| `promise/no-return-wrap`         | `unicorn/no-useless-promise-resolve-reject`.                                                          |
+| `react/react-in-jsx-scope`       | TypeScript, if your `jsx` setting needs the import. The rule itself is wrong for the new JSX runtime. |
+| `react/no-unescaped-entities`    | TypeScript reports `>` and `}` in text. Quotes are safe. The `react` preset has the rule.             |
+| `typescript/no-extraneous-class` | `unicorn/no-static-only-class`. The old rule also reports empty classes, which are common in mocks.   |
+
+These rules have no full counterpart, and we left them out on purpose. `require-await` and `no-invalid-void-type` are [above](#rules-that-are-off).
+
+| Old rule                                                 | Reason                                                                                  |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `promise/always-return`                                  | It reports normal side effects in `.then()`.                                            |
+| `promise/param-names`                                    | It reports clear names, such as `new Promise((_, reject) => …)`.                        |
+| `promise/no-nesting`, `promise/prefer-await-to-then`     | Style only.                                                                             |
+| `promise/no-promise-in-callback`                         | It uses names, not types. `no-floating-promises` finds promises without error handling. |
+| `react/no-multi-comp`                                    | The old option checked only class components.                                           |
+| `react/no-unknown-property`, `react/jsx-no-target-blank` | They are for HTML. The `react` preset has them.                                         |
+| `typescript/no-dynamic-delete`                           | It reports correct code, such as `delete process.env[name]`.                            |
+| `typescript/prefer-literal-enum-member`                  | It gives no reports on React Native Testing Library, Jellify and agent-device.          |
+
 ## Rules from nkzw
 
 Most rules come from `@nkzw/oxlint-config`. We dropped a small number of them:
