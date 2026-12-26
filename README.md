@@ -189,7 +189,7 @@ npx skills add callstack/oxlint-preset
 
 These presets use the work of other teams:
 
-- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we use its custom `quality/*` rules directly. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
+- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Christoph Nakazawa is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we use its custom `quality/*` rules directly. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
 - [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) by Cloudflare is the source of our approach to type safety and to adoption one rule at a time.
 - [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the predecessor of these presets. Many React Native choices come from it.
 
