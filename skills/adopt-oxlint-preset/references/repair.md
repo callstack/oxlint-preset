@@ -13,6 +13,6 @@ Make one pull request for each topic, or for each rule in a large repository. If
 ## How to repair
 
 - Do not change correct code only to satisfy lint. Add `// oxlint-disable-next-line <rule> -- <reason>`.
-- If a rule needs this for most of its reports, restore its baseline entries, and recommend to turn it off.
+- If a rule needs this for most of its reports, recommend to turn it off. If there is a baseline, restore the entries of the rule.
 - For data from outside, such as `response.json()`, use a type assertion with a disable comment. Recommend validation, but do not add it.
 - For comments, follow [What to do with each comment](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#what-to-do-with-each-comment). For many comments, use the prompt in [Clean old comments](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#clean-old-comments).
