@@ -89,7 +89,7 @@ test('the node preset has no React rules', () => {
   );
 });
 
-test('comments need a reason, a link or a public item', () => {
+test('comments need a reason, a template or a public item', () => {
   const reports = diagnose('node').filter(({ filename }) => filename.endsWith('comments.ts'));
   assert.deepEqual(
     reports
@@ -98,6 +98,7 @@ test('comments need a reason, a link or a public item', () => {
     [
       [4, 'JSDoc not allowed here'],
       [6, 'Comment not allowed'],
+      [16, 'Comment not allowed'],
     ],
   );
 });

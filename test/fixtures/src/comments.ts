@@ -7,5 +7,11 @@ const helper = (value: number) => {
   return value;
 };
 
-// See https://github.com/o/r/issues/12
+// Ref: https://github.com/o/r/issues/12
 export const LIMIT = 2;
+
+// External fact: Safari drops the first frame after resume.
+export const FIRST_FRAME = 2;
+
+// See https://github.com/o/r/issues/12
+export const MAXIMUM = 3;
