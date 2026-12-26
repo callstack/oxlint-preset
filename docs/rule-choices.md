@@ -37,6 +37,10 @@ We also tested these rules, and did not add them:
 
 `unified-signatures` asks you to join overloads that differ in one parameter. If you keep overloads apart on purpose, for example to mark only one as `@deprecated`, add a disable line with a reason.
 
+## Console
+
+`no-console` finds debug output that an agent forgets to remove. If your project must write to the console, put the calls in one logger, and add a disable line with a reason there.
+
 ## Why JSDoc is permitted only on the public API
 
 `no-excuses/no-comments` uses `jsdoc: 'public'`. People and agents need JSDoc to use a public API. On an internal export, JSDoc is a comment like all others, and with `jsdoc: 'exported'` an agent can export an item only to keep its text.
@@ -44,6 +48,18 @@ We also tested these rules, and did not add them:
 The cost is that some projects need configuration. Applications have no public API, and many libraries export build output. The rule then reports `Cannot check JSDoc` and does not guess. If the `main` of an app is a source file, such as `index.ts`, the rule uses it as the entrypoint and reports `JSDoc not allowed here`. Set `entries`, or set `jsdoc` to `exported` or `none`.
 
 ## NitroUI rules
+
+The `nitro-ui` preset adds rules for mistakes that TypeScript does not find:
+
+| Mistake                                              | Rule                                       |
+| ---------------------------------------------------- | ------------------------------------------ |
+| Text or a numeric `0` outside `Text` crashes the app | `rn-no-raw-text`, `rn-no-falsy-and-render` |
+| An animation never starts                            | `nitro-ui/no-unstarted-animation`          |
+| A listener is never removed                          | `nitro-ui/no-lost-subscription`            |
+| `0xff0000` is not red, because the order is RGBA     | `nitro-ui/no-short-hex-color`              |
+| `process.env` gives `undefined`                      | `nitro-ui/no-dynamic-public-env`           |
+| An SF Symbol crashes on Android                      | `nitro-ui/no-ios-symbol-on-android`        |
+| Code imports a React Native package                  | `no-restricted-imports`                    |
 
 The `nitro-ui` preset uses the React rules, but not the HTML rules of `react`. The `nitro-ui/*` rules are in this package, in `src/nitro-ui-plugin.ts`. Each rule comes from the [NitroUI documentation](https://github.com/margelo/nitro-ui/tree/main/docs/content/docs) or source code.
 
