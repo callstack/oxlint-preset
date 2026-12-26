@@ -46,6 +46,8 @@ If a rule needs a disable comment for most of its reports in source files, do no
 
 ## Order
 
+Repair comments last, also if there is no baseline. Repairs for other rules make many comments unnecessary, and the old comments help you to understand the code until then. Do not wait for the group "Size and complexity", because its reports can stay.
+
 | Order | Rules               | Examples                                                                                                           | Take care                                                                       |
 | ----- | ------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | 1     | Bugs                | `no-floating-promises`, `await-thenable`, `eqeqeq`, `switch-exhaustiveness-check`, `restrict-template-expressions` | A repair can change behavior. Tell the user.                                    |

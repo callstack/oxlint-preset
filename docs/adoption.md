@@ -22,7 +22,7 @@ The skill works for projects with no linter, with ESLint, or with other Oxlint r
 
 1. **First pull request:** adds the preset, applies the automatic fixes, records the baseline in `oxlint-suppressions.json`, and adds lint rules for your agents. After you merge it, make lint a required check.
 2. **Second pull request:** adds a CI check that fails if a count in the baseline increases. Do not make this check required, so that a maintainer can accept a correct increase. But if you use auto-merge, or agents merge pull requests, make it required. An administrator must then bypass it for a correct increase.
-3. **Later pull requests:** repair the old reports. A small repository needs a few, by topic. A large one needs one for each rule. Start with the rules that find bugs.
+3. **Later pull requests:** repair the old reports. A small repository needs a few, by topic. A large one needs one for each rule. Start with the rules that find bugs, and [clean the comments last](#why-comments-are-first-and-last).
 
 You do not have to repair everything. Stop when a repair costs more than it gives. If you have only a few simple reports at the start, the agent repairs them immediately. You then do not need a baseline.
 
@@ -35,6 +35,16 @@ We recommend the rule, because agents often use a comment to excuse unclear code
 The cost is that the rule also reports useful comments that do not have this form. The baseline can keep your old comments.
 
 The [adoption guide of the rule](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md) explains what to do with each comment, and how to clean old comments one folder at a time. The skill uses these steps.
+
+### Why comments are first and last
+
+This rule is important, but it is the hard step of the adoption. Each comment needs a decision, and a wrong one can lose a fact. So turn on the rule **first**, with the old comments in the baseline. Agents then cannot add new excuses while they repair the other rules.
+
+Clean the old comments **last**:
+
+- Repairs for other rules remove or change code, and its comments with it.
+- Better names, types and tests make many comments unnecessary.
+- Old comments help you and your agents to understand the code during the other repairs.
 
 ## What to review
 

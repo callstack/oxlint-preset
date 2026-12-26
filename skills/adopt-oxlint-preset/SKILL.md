@@ -25,7 +25,7 @@ Follow the Git and pull request rules of the repository. If they permit it, make
 4. **Repair what a baseline cannot hold.** Follow [reports outside the baseline](references/setup.md#reports-outside-the-baseline).
 5. **Ask the user about comments.** Follow [the comment question](references/setup.md#the-comment-question). Wait for the answer, because a "no" changes what the baseline contains.
 6. **Record the baseline, or repair the reports now.**
-   - If few reports remain, and their repairs keep the pull request easy to review, repair them with [How to repair](references/repair.md#how-to-repair). You then need no baseline, and Parts B and C do not apply. As a guide, this fits about 20 simple reports, but fewer if the repairs change types or behavior.
+   - If few reports remain, and their repairs keep the pull request easy to review, repair them with [How to repair](references/repair.md#how-to-repair), and the comments last. You then need no baseline, and Parts B and C do not apply. As a guide, this fits about 20 simple reports, but fewer if the repairs change types or behavior.
    - Else run `npx oxlint --suppress-all`. Add `oxlint-suppressions.json` to the ignored files of the formatter, because Oxlint writes it without a final newline.
 7. **Update the instructions.** Follow [agent rules](references/agent-rules.md). Also correct project documents that name the old linter.
 8. **Check.** `npx oxlint`, the type check and the tests must pass. If the project has a build, lint must pass with and without the build output. Find CI jobs that run lint with other dependency versions, such as a nightly job. Their type information changes the counts, so lint fails there. Recommend to run lint only with the locked versions.
