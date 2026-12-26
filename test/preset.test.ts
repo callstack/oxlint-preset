@@ -261,7 +261,7 @@ test('an event handler can catch its errors', () => {
 test('known limit: react/refs reports the gesture-handler builder', () => {
   assert.ok(
     codesFor('react-native', 'gesture.tsx').includes('react(refs)'),
-    'Oxlint fixed this false report. Delete this test and the limit in README.md.',
+    'Oxlint fixed this false report. Delete this test and the limit in docs/known-limits.md.',
   );
 });
 

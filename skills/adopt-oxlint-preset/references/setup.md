@@ -43,4 +43,4 @@ Do this before you install the preset. Save outside the repository:
 ## Before the baseline
 
 - **Type errors:** repair real ones. If a file belongs to another `tsconfig` or needs build output, first build and run `tsc -p <its tsconfig>`. Only errors that `tsc` does not report are false. `no-unsafe-*` reports can be false for the same reason. If CI runs `tsc`, you can set `options: { typeCheck: false }`.
-- **`Cannot check JSDoc`:** set [`entries` or `jsdoc`](https://github.com/callstack/oxlint-preset#comments), because it hides other JSDoc reports. An app with no public API always needs `jsdoc`.
+- **`Cannot check JSDoc`:** set [`entries` or `jsdoc`](https://github.com/callstack/oxlint-preset/blob/main/docs/comments.md), because it hides other JSDoc reports. An app with no public API always needs `jsdoc`.

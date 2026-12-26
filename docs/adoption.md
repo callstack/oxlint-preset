@@ -28,7 +28,7 @@ You do not have to repair everything. Stop when a repair costs more than it give
 
 ## Decide if you want the comment rule
 
-[`no-excuses/no-comments`](../README.md#comments) reports most comments, because agents often use a comment to excuse unclear code. We recommend it, but not every team wants it, so the agent asks you. JSDoc on your public API, license headers, and comments that start with `External fact:` or `Ref:` stay permitted.
+[`no-excuses/no-comments`](comments.md) reports most comments, because agents often use a comment to excuse unclear code. We recommend it, but not every team wants it, so the agent asks you. JSDoc on your public API, license headers, and comments that start with `External fact:` or `Ref:` stay permitted.
 
 This is an important rule, but the hardest one to adopt, because each comment needs a decision. Turn it on **first**, with the old comments in the baseline, so that agents cannot add new excuses. Clean the old comments **last**: repairs for other rules make many of them unnecessary, and until then they help to understand the code.
 
