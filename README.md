@@ -160,11 +160,15 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library (commit `da5101c0`) has 634 in 199 files, and 353 of them are comments. This is with `entries: ['src/index.ts']`, because it exports build output.
+Expect many reports at first. You do not have to repair them all at once. Record them in a baseline, so that lint fails only when a file gets more reports of a rule. Then repair the old reports in small pull requests.
 
-1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
-2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.
-3. If a rule stays off, write the reason in the commit message.
+This repository has a skill that does this work with your agent:
+
+```sh
+npx skills add callstack/oxlint-preset
+```
+
+[Adopt a preset in an existing project](docs/adoption.md) explains what to expect, what to decide and what to review.
 
 ## Known limits
 
@@ -185,7 +189,7 @@ Expect many reports at first. React Native Testing Library (commit `da5101c0`) h
 
 These presets use the work of other teams:
 
-- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Nakazawa Tech is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we use its custom `quality/*` rules directly. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
+- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Christoph Nakazawa is the foundation of these presets. We keep most of its rules and its principle "Error, Never Warn", and we use its custom `quality/*` rules directly. We maintain our own list, so its updates do not change your rules. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
 - [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) by Cloudflare is the source of our approach to type safety and to adoption one rule at a time.
 - [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the predecessor of these presets. Many React Native choices come from it.
 
