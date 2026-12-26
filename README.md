@@ -159,7 +159,7 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library has 555 in 199 files, and 274 of them are comments.
+Expect many reports at first. React Native Testing Library (commit `da5101c0`) has 634 in 199 files, and 353 of them are comments. This is with `entries: ['src/index.ts']`, because it exports build output.
 
 1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
 2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.
