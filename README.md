@@ -31,10 +31,10 @@ error react-doctor(no-derived-state): Storing "total" in state when you can deri
 
 | Preset         | Use it for                                    | Active rules |
 | -------------- | --------------------------------------------- | ------------ |
-| `node`         | TypeScript and Node.js                        | 206          |
-| `react`        | React on the web                              | 265          |
-| `nitro-ui`     | NitroUI apps, without rules for HTML          | 254          |
-| `react-native` | React Native and Expo, without rules for HTML | 270          |
+| `node`         | TypeScript and Node.js                        | 209          |
+| `react`        | React on the web                              | 268          |
+| `nitro-ui`     | NitroUI apps, without rules for HTML          | 257          |
+| `react-native` | React Native and Expo, without rules for HTML | 273          |
 
 The `react`, `react-native` and `nitro-ui` presets include all rules of `node`. There is no default preset, so each project names its stack.
 
