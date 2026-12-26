@@ -89,6 +89,15 @@ test('check-baseline follows a renamed file in a subfolder project', (context) =
   assert.equal(status, 0, stderr);
 });
 
+test('check-baseline follows a renamed file with quotes in its name', (context) => {
+  const cwd = createProject(context);
+  renameSync(path.join(cwd, 'src/b.ts'), path.join(cwd, 'src/"c".ts'));
+  git(cwd, 'add', '.');
+  writeBaseline(cwd, { 'src/"c".ts': { eqeqeq: { count: 1 } } });
+  const { status, stderr } = check(cwd);
+  assert.equal(status, 0, stderr);
+});
+
 const unsuppress = (cwd: string, ...args: Array<string>) => {
   assert.equal(run(cwd, 'node', [`${scripts}unsuppress.mjs`, ...args]).status, 0);
   return JSON.parse(readFileSync(path.join(cwd, baselineFile), 'utf8')) as Counts;

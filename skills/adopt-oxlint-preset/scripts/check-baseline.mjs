@@ -5,7 +5,7 @@ const file = 'oxlint-suppressions.json';
 const base = process.argv[2] ?? 'origin/main';
 
 function git(...args) {
-  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+  return execFileSync('git', args, {
     encoding: 'utf8',
     maxBuffer: Number.POSITIVE_INFINITY,
   });
@@ -15,9 +15,8 @@ const before = JSON.parse(git('show', [base, file].join(':./')));
 const after = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 
 const oldPaths = new Map();
-const renames = git('diff', '--name-status', '--relative', '--diff-filter=R', '-M', base);
-for (const line of renames.split('\n')) {
-  const [, oldPath, newPath] = line.split('\t');
+const renames = git('diff', '--name-status', '-z', '--relative', '--diff-filter=R', '-M', base);
+for (const [, oldPath, newPath] of renames.matchAll(/R\d+\0([^\0]+)\0([^\0]+)\0/gu)) {
   oldPaths.set(newPath, oldPath);
 }
 

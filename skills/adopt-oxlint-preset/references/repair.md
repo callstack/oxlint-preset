@@ -8,7 +8,7 @@ Make one pull request for each topic, or for each rule in a large repository. If
 2. Repair the reports.
 3. Run `npx oxlint --prune-suppressions`. Repair syntax errors first, because Oxlint can remove the entries of these files.
 4. Run lint, the type check and the tests.
-5. If the baseline is `{}`, delete it, `check-baseline.mjs`, its CI job, and the baseline lines in the agent rules.
+5. If the baseline is `{}`, delete it, `check-baseline.mjs`, its CI job, and the baseline lines in the agent rules. First tell the user to remove the job from the required checks, because it would block this pull request.
 
 ## How to repair
 
