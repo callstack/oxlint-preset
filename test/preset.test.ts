@@ -20,6 +20,8 @@ const diagnose = (name: string) => {
   return report.diagnostics;
 };
 
+const lineOf = ({ labels }: Diagnostic) => labels[0]?.span.line ?? 0;
+
 const lint = (name: string) => new Set(diagnose(name).map(({ code }) => code));
 
 const BASE = [
@@ -87,15 +89,25 @@ test('the node preset has no React rules', () => {
   );
 });
 
-test('comments need a reason, a template or an exported item', () => {
+test('comments need a reason, a template or a public item', () => {
   const reports = diagnose('node').filter(({ filename }) => filename.endsWith('comments.ts'));
   assert.deepEqual(
-    new Set(reports.map(({ message }) => message.split(/[.:]/u)[0])),
-    new Set(['Comment not allowed', 'JSDoc not allowed here']),
+    reports
+      .toSorted((first, second) => lineOf(first) - lineOf(second))
+      .map((report) => [lineOf(report), report.message.split(/[.:]/u)[0]]),
+    [
+      [4, 'JSDoc not allowed here'],
+      [6, 'Comment not allowed'],
+      [16, 'Comment not allowed'],
+    ],
   );
+});
+
+test('JSDoc on an export that is not public is an error', () => {
+  const reports = diagnose('node').filter(({ filename }) => filename.endsWith('internal.ts'));
   assert.deepEqual(
-    reports.map(({ labels }) => labels[0]?.span.line).toSorted((a = 0, b = 0) => a - b),
-    [4, 6, 16],
+    reports.map(({ message }) => message.split(/[.:]/u)[0]),
+    ['JSDoc not allowed here'],
   );
 });
 
