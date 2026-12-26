@@ -152,11 +152,15 @@ export const logger = {
 
 ## Add a preset to existing code
 
-Expect many reports at first. React Native Testing Library has 555 in 199 files, and 274 of them are comments.
+Expect many reports at first. You do not have to repair them all at once. Record them in a baseline, so that lint fails only when a file gets more reports of a rule. Then repair the old reports in small pull requests.
 
-1. Add the preset, and turn off each rule that fails. Commit this as a passing change.
-2. Turn on one rule, repair its reports, and commit. Repeat this for each rule.
-3. If a rule stays off, write the reason in the commit message.
+This repository has a skill that does this work with your agent:
+
+```sh
+npx skills add callstack/oxlint-preset
+```
+
+[Adopt a preset in an existing project](docs/adoption.md) explains what to expect, what to decide and what to review.
 
 ## Known limits
 
