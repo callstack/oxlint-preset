@@ -37,9 +37,11 @@ We also tested these rules, and did not add them:
 
 `unified-signatures` asks you to join overloads that differ in one parameter. If you keep overloads apart on purpose, for example to mark only one as `@deprecated`, add a disable line with a reason.
 
-## Why JSDoc is permitted on all exports
+## Why JSDoc is permitted only on the public API
 
-`no-excuses/no-comments` can permit JSDoc only on the public API, with `jsdoc: 'public'`. This is not the default here. Applications have no public API, and many libraries export build output. The rule then cannot find the source files without `entries`.
+`no-excuses/no-comments` uses `jsdoc: 'public'`. People and agents need JSDoc to use a public API. On an internal export, JSDoc is a comment like all others, and with `jsdoc: 'exported'` an agent can export an item only to keep its text.
+
+The cost is that some projects need configuration. Applications have no public API, and many libraries export build output. The rule then reports `Cannot check JSDoc` and does not guess. Set `entries`, or set `jsdoc` to `exported` or `none`.
 
 ## NitroUI rules
 
