@@ -16,41 +16,29 @@ npx skills add callstack/oxlint-preset
 Use the adopt-oxlint-preset skill to add the Callstack Oxlint preset to this project.
 ```
 
-The skill works for projects with no linter, with ESLint, or with other Oxlint rules. It keeps the rules that are specific to your project, such as restricted imports, and asks you about the ones that Oxlint does not support. If you prefer to do the work by hand, follow the [skill](../skills/adopt-oxlint-preset/SKILL.md) as a checklist.
+The skill works for projects with no linter, with ESLint, or with other Oxlint rules. It keeps the rules that are specific to your project, such as restricted imports. If you prefer to do the work by hand, follow the [skill](../skills/adopt-oxlint-preset/SKILL.md) as a checklist.
 
 ## What to expect
 
 1. **First pull request:** adds the preset, applies the automatic fixes, records the baseline in `oxlint-suppressions.json`, and adds lint rules for your agents. After you merge it, make lint a required check.
-2. **Second pull request:** adds a CI check that fails if a count in the baseline increases. Do not make this check required, so that a maintainer can accept a correct increase. But if you use auto-merge, or agents merge pull requests, make it required. An administrator must then bypass it for a correct increase.
-3. **Later pull requests:** repair the old reports. A small repository needs a few, by topic. A large one needs one for each rule. Start with the rules that find bugs, and [clean the comments last](#why-comments-are-first-and-last).
+2. **Second pull request:** adds a CI check that fails if a count in the baseline increases. Keep this check optional, so that a maintainer can accept a correct increase. Make it required only if you use auto-merge, or if agents merge pull requests.
+3. **Later pull requests:** repair the old reports. A small repository needs a few, by topic. A large one needs one for each rule. Start with the rules that find bugs, and [clean the comments last](#decide-if-you-want-the-comment-rule).
 
 You do not have to repair everything. Stop when a repair costs more than it gives. If you have only a few simple reports at the start, the agent repairs them immediately. You then do not need a baseline.
 
 ## Decide if you want the comment rule
 
-The presets report most comments with [`no-excuses/no-comments`](../README.md#comments). Not every team wants this, so the agent asks you.
+[`no-excuses/no-comments`](../README.md#comments) reports most comments, because agents often use a comment to excuse unclear code. We recommend it, but not every team wants it, so the agent asks you. JSDoc on exported items, license headers, and comments that start with `External fact:` or `Ref:` stay permitted.
 
-We recommend the rule, because agents often use a comment to excuse unclear code. Without it, they must use a better name, a type or a test. Comments also become wrong with time, and agents trust them. JSDoc on exported items, license headers, and comments that start with `External fact:` or `Ref:` stay permitted.
+This is an important rule, but the hardest one to adopt, because each comment needs a decision. Turn it on **first**, with the old comments in the baseline, so that agents cannot add new excuses. Clean the old comments **last**: repairs for other rules make many of them unnecessary, and until then they help to understand the code.
 
-The cost is that the rule also reports useful comments that do not have this form. The baseline can keep your old comments.
-
-The [adoption guide of the rule](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md) explains what to do with each comment, and how to clean old comments one folder at a time. The skill uses these steps.
-
-### Why comments are first and last
-
-This rule is important, but it is the hard step of the adoption. Each comment needs a decision, and a wrong one can lose a fact. So turn on the rule **first**, with the old comments in the baseline. Agents then cannot add new excuses while they repair the other rules.
-
-Clean the old comments **last**:
-
-- Repairs for other rules remove or change code, and its comments with it.
-- Better names, types and tests make many comments unnecessary.
-- Old comments help you and your agents to understand the code during the other repairs.
+The [adoption guide of the rule](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md) explains what to do with each comment.
 
 ## What to review
 
 - **Disable comments:** agents add one with a reason if the code is correct. This is better than a change of runtime code that only satisfies lint. Check that you agree with each reason.
 - **Changes of runtime code:** lint and tests can pass although a repair makes the code worse. The agent lists these changes in the pull request.
-- **Deleted comments:** check that no important information is lost. The guide of the rule has [more points to check](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#clean-old-comments).
+- **Deleted comments:** check that no important information is lost.
 - **Larger baseline:** when a new report appears, Oxlint suggests `--suppress-all`, which hides it. Accept a larger baseline only if a preset update adds rules, or if old code moves to another file.
 
 ## Limits of the baseline

@@ -37,7 +37,7 @@ Frequent cases:
 - **Data that is open by design,** such as React props: define one type for it, such as `type Props = Record<string, unknown>`, and use a disable comment there. Do not invent a complex value type.
 - **Tests that pass a wrong value on purpose:** use `// @ts-expect-error -- <reason>`, not a chain of assertions. List it as a disable comment.
 - **Console output:** delete output only if it is clearly for debugging, and list it in the report. Keep output that a user or operator needs. For command-line scripts, ask the user to permit `no-console` in that folder.
-- **Comments:** follow [What to do with each comment](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#what-to-do-with-each-comment). To clean old comments, show the user the table from [Clean old comments](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#clean-old-comments), and wait for approval before you edit the code.
+- **Comments:** follow [What to do with each comment](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#what-to-do-with-each-comment). For more than a few, use the prompt in [Clean old comments](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#clean-old-comments) for one folder at a time.
 
 If a rule needs a disable comment for most of its reports in source files, do not repair it:
 
@@ -46,13 +46,13 @@ If a rule needs a disable comment for most of its reports in source files, do no
 
 ## Order
 
-Repair comments last, also if there is no baseline. Repairs for other rules make many comments unnecessary, and the old comments help you to understand the code until then. Do not wait for the group "Size and complexity", because its reports can stay.
+Repair comments last, also without a baseline, because repairs for other rules make many of them unnecessary. Reports of size and complexity can stay.
 
-| Order | Rules               | Examples                                                                                                           | Take care                                                                       |
-| ----- | ------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| 1     | Bugs                | `no-floating-promises`, `await-thenable`, `eqeqeq`, `switch-exhaustiveness-check`, `restrict-template-expressions` | A repair can change behavior. Tell the user.                                    |
-| 2     | React and effects   | `set-state-in-effect`, `no-derived-state`                                                                          | Test the screen, or ask the user to test it.                                    |
-| 3     | Types               | `no-explicit-any`, `no-unsafe-*`, all `quality/*` type rules                                                       | Find the real type. Do not add a new assertion.                                 |
-| 4     | Small style rules   | `prefer-node-protocol`, `catch-error-name`                                                                         |                                                                                 |
-| 5     | Size and complexity | `max-lines`, `complexity`, `max-params`                                                                            | Repair a file only if you change it for another reason, or the user asks.       |
-| 6     | Comments            | `no-excuses/no-comments`                                                                                           | Keep the constraints that comments explain. List each deleted one that has one. |
+| Order | Rules               | Examples                                                                                                           | Take care                                                                 |
+| ----- | ------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| 1     | Bugs                | `no-floating-promises`, `await-thenable`, `eqeqeq`, `switch-exhaustiveness-check`, `restrict-template-expressions` | A repair can change behavior. Tell the user.                              |
+| 2     | React and effects   | `set-state-in-effect`, `no-derived-state`                                                                          | Test the screen, or ask the user to test it.                              |
+| 3     | Types               | `no-explicit-any`, `no-unsafe-*`, all `quality/*` type rules                                                       | Find the real type. Do not add a new assertion.                           |
+| 4     | Small style rules   | `prefer-node-protocol`, `catch-error-name`                                                                         |                                                                           |
+| 5     | Size and complexity | `max-lines`, `complexity`, `max-params`                                                                            | Repair a file only if you change it for another reason, or the user asks. |
+| 6     | Comments            | `no-excuses/no-comments`                                                                                           | See [How to repair](#how-to-repair).                                      |
