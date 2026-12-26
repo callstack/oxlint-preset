@@ -293,7 +293,7 @@ const config: Preset = {
     ),
 
     eqeqeq: ['error', 'always', { null: 'ignore' }],
-    'no-excuses/no-comments': ['error', { jsdoc: 'exported' }],
+    'no-excuses/no-comments': ['error', { jsdoc: 'public' }],
     'no-restricted-globals': ['error', ...UNCLEAR_GLOBALS],
     'no-unused-vars': [
       'error',
