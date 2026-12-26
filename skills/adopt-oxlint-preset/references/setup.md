@@ -38,9 +38,9 @@ Do this before you install the preset. Save outside the repository:
 ## Remove the old linter
 
 - **ESLint:** first run `npx @oxlint/migrate eslint.config.mjs --replace-eslint-comments --output-file <temp>/unused.json`, so that `oxlint --fix` can remove unused disable comments. Restore files that the old lint did not read. If ESLint also ran Prettier, as `@callstack/eslint-config` does, add a format check. Then remove ESLint. If it stays, remove only its other rules and plugins, and check that its disable comments still work.
-- **Oxlint:** keep `settings` and the options of `no-excuses/no-comments`. If it has `entries` but no `jsdoc`, add `jsdoc: 'public'`. Remove the old preset, `oxlint-tsgolint`, and plugins that the preset includes.
+- **Oxlint:** keep `settings` and the options of `no-excuses/no-comments`. Remove the old preset, `oxlint-tsgolint`, and plugins that the preset includes.
 
 ## Before the baseline
 
 - **Type errors:** repair real ones. If a file belongs to another `tsconfig` or needs build output, first build and run `tsc -p <its tsconfig>`. Only errors that `tsc` does not report are false. `no-unsafe-*` reports can be false for the same reason. If CI runs `tsc`, you can set `options: { typeCheck: false }`.
-- **`Cannot check JSDoc`:** set [`entries` or `jsdoc`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#entries). It hides other JSDoc reports.
+- **`Cannot check JSDoc`:** set [`entries` or `jsdoc`](https://github.com/callstack/oxlint-preset#comments), because it hides other JSDoc reports. An app with no public API always needs `jsdoc`.
