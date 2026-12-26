@@ -105,12 +105,17 @@ export default defineConfig({
 
 [`no-excuses/no-comments`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses) is on by default in all presets, also in tests. It reports comments, but it permits:
 
-- JSDoc on exported items.
+- JSDoc on your public API: the items that your entrypoints export.
 - Directives with a reason, such as `// @ts-expect-error: the types are wrong`.
 - Comments with a link to an issue, a pull request or an RFC.
 - License headers.
 
-To change it, set the rule in your configuration. For example, a library can permit JSDoc only on its public API:
+The rule finds the entrypoints in `exports` (or `main`) of the nearest `package.json`. If it cannot find source files there, it reports `Cannot check JSDoc` in each file with JSDoc that it must check. Then set the rule in your configuration:
+
+- **Library that exports build output, such as `dist`:** set `entries` to the source entrypoints.
+- **App with no public API:** set `jsdoc` to `exported` or `none`.
+
+For example, for a library that exports build output:
 
 ```ts
 rules: {
@@ -118,15 +123,16 @@ rules: {
 },
 ```
 
-| Goal                                | Value of `no-excuses/no-comments`                           |
-| ----------------------------------- | ----------------------------------------------------------- |
-| Permit JSDoc on exports (default)   | `['error', { jsdoc: 'exported' }]`                          |
-| Permit JSDoc only on the public API | `['error', { jsdoc: 'public', entries: ['src/index.ts'] }]` |
-| Permit all JSDoc                    | `['error', { jsdoc: 'all' }]`                               |
-| Permit no JSDoc                     | `['error', { jsdoc: 'none' }]`                              |
-| Turn the rule off                   | `'off'`                                                     |
+| Goal                                          | Value of `no-excuses/no-comments`                           |
+| --------------------------------------------- | ----------------------------------------------------------- |
+| Permit JSDoc only on the public API (default) | `['error', { jsdoc: 'public' }]`                            |
+| The same, with explicit entrypoints           | `['error', { jsdoc: 'public', entries: ['src/index.ts'] }]` |
+| Permit JSDoc on all exports                   | `['error', { jsdoc: 'exported' }]`                          |
+| Permit all JSDoc                              | `['error', { jsdoc: 'all' }]`                               |
+| Permit no JSDoc                               | `['error', { jsdoc: 'none' }]`                              |
+| Turn the rule off                             | `'off'`                                                     |
 
-Your options replace the options of the preset, so always set `jsdoc`. The plugin has [more options](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#options), for example for directives and links.
+The plugin has [more options](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#options), for example for directives and links.
 
 To turn the rule off only in tests, use `overrides`:
 

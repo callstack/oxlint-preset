@@ -87,11 +87,19 @@ test('the node preset has no React rules', () => {
   );
 });
 
-test('comments need a reason, a link or an exported item', () => {
+test('comments need a reason, a link or a public item', () => {
   const reports = diagnose('node').filter(({ filename }) => filename.endsWith('comments.ts'));
   assert.deepEqual(
     new Set(reports.map(({ message }) => message.split(/[.:]/u)[0])),
     new Set(['Comment not allowed', 'JSDoc not allowed here']),
+  );
+});
+
+test('JSDoc on an export that is not public is an error', () => {
+  const reports = diagnose('node').filter(({ filename }) => filename.endsWith('internal.ts'));
+  assert.deepEqual(
+    reports.map(({ message }) => message.split(/[.:]/u)[0]),
+    ['JSDoc not allowed here'],
   );
 });
 
