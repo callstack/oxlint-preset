@@ -30,7 +30,7 @@ Run all commands, also in CI, from the folder of `oxlint.config.ts`. Oxlint read
 2. Run it in its own job, only for pull requests, on the merge commit (the default of `actions/checkout`). First fetch the base:
    - Shallow checkout: `git fetch --depth=1 origin +main:refs/remotes/origin/main`
    - Full clone: `git fetch origin main`, because `--depth` removes its history.
-3. Recommend to keep the job optional, so that a maintainer can accept a correct increase, but not with auto-merge or agents that merge.
+3. Recommend to make the job a required check that only maintainers can bypass, for a correct increase.
 
 ## Rules
 
@@ -39,4 +39,4 @@ Run all commands, also in CI, from the folder of `oxlint.config.ts`. Oxlint read
 
 ## Report
 
-In the pull request, list lost and disabled rules, baseline counts for each rule, new disable comments, changes of runtime code, and the next part. Tell the user to make lint a required check. ESLint can stay in the lockfile as a peer dependency.
+In the pull request, list lost, disabled and stricter rules, baseline counts for each rule, new disable comments, changes of runtime code, and the next part. Tell the user to make lint a required check. ESLint can stay in the lockfile as a peer dependency.
