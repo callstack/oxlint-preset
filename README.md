@@ -113,7 +113,8 @@ export default defineConfig({
 The rule finds the entrypoints in `exports` (or `main`) of the nearest `package.json`. If it cannot find source files there, it reports `Cannot check JSDoc` in each file with JSDoc that it must check. Then set the rule in your configuration:
 
 - **Library that exports build output, such as `dist`:** set `entries` to the source entrypoints.
-- **App with no public API:** set `jsdoc` to `exported` or `none`.
+- **App with no public API:** set `jsdoc` to `exported` or `none`. If `main` is a source file, such as `index.ts`, the rule uses it as the entrypoint. It then reports `JSDoc not allowed here`, not `Cannot check JSDoc`.
+- **Monorepo:** if an entrypoint re-exports a workspace package whose `exports` point to build output, add the source entrypoint of each package to `entries`, for example `packages/*/src/index.ts`. Without it, the rule can report JSDoc that is public.
 
 For example, for a library that exports build output:
 

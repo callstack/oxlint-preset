@@ -41,7 +41,7 @@ We also tested these rules, and did not add them:
 
 `no-excuses/no-comments` uses `jsdoc: 'public'`. People and agents need JSDoc to use a public API. On an internal export, JSDoc is a comment like all others, and with `jsdoc: 'exported'` an agent can export an item only to keep its text.
 
-The cost is that some projects need configuration. Applications have no public API, and many libraries export build output. The rule then reports `Cannot check JSDoc` and does not guess. Set `entries`, or set `jsdoc` to `exported` or `none`.
+The cost is that some projects need configuration. Applications have no public API, and many libraries export build output. The rule then reports `Cannot check JSDoc` and does not guess. If the `main` of an app is a source file, such as `index.ts`, the rule uses it as the entrypoint and reports `JSDoc not allowed here`. Set `entries`, or set `jsdoc` to `exported` or `none`.
 
 ## NitroUI rules
 
