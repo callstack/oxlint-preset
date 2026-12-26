@@ -50,7 +50,7 @@ Set `env` as in the example, because Oxlint does not read it from `extends`. The
 | Makes files and functions grow   | `max-lines` (500), `complexity` (15), `max-params` (4), `max-depth` (3)          |
 | Uses effects for derived state   | `no-derived-state`, `set-state-in-effect`, other React Compiler and effect rules |
 
-The `nitro-ui` preset also has [rules for NitroUI mistakes](docs/rule-choices.md#nitroui-rules) that TypeScript does not find. [Rule choices](docs/rule-choices.md) explains which rules are off, and why.
+The `nitro-ui` preset also has [rules for NitroUI mistakes](https://github.com/callstack/oxlint-preset/blob/main/docs/rule-choices.md#nitroui-rules) that TypeScript does not find. [Rule choices](https://github.com/callstack/oxlint-preset/blob/main/docs/rule-choices.md) explains which rules are off, and why.
 
 ## Change a rule
 
@@ -70,25 +70,25 @@ export default defineConfig({
 
 [`no-excuses/no-comments`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses) reports comments in all presets, also in tests. It permits JSDoc on your public API, license headers, directives with a reason, and comments that start with `External fact:` or `Ref:`.
 
-If you see `Cannot check JSDoc`, the rule cannot find your source entrypoints. Set `entries` for a library, or `jsdoc` for an app. [The comment rule](docs/comments.md) shows how, and lists the other options.
+If you see `Cannot check JSDoc`, the rule cannot find your source entrypoints. Set `entries` for a library, or `jsdoc` for an app. [The comment rule](https://github.com/callstack/oxlint-preset/blob/main/docs/comments.md) shows how, and lists the other options.
 
 ## Add a preset to existing code
 
-Expect many reports at first. Record them in a baseline, so that lint fails only when a file gets more reports of a rule. Then repair the old reports in small pull requests. This repository has a skill that does this work with your agent:
+Expect many reports at first. Record them in a baseline, so that lint fails when a file gets more reports of a rule. Then repair the old reports in small pull requests, and run `npx oxlint --prune-suppressions` after each repair, because lint also fails when the baseline is too high. This repository has a skill that does this work with your agent:
 
 ```sh
 npx skills add callstack/oxlint-preset
 ```
 
-[Adopt a preset in an existing project](docs/adoption.md) explains what to expect, what to decide and what to review.
+[Adopt a preset in an existing project](https://github.com/callstack/oxlint-preset/blob/main/docs/adoption.md) explains what to expect, what to decide and what to review.
 
 ## Known limits
 
-Oxlint JS plugins are in alpha, so a new Oxlint version can break a plugin. Some rules also need a minimum version of React Native, Reanimated or `lib`. See [Known limits](docs/known-limits.md) for the full list.
+Oxlint JS plugins are in alpha, so a new Oxlint version can break a plugin. Some rules also need a minimum version of React Native, Reanimated or `lib`. See [Known limits](https://github.com/callstack/oxlint-preset/blob/main/docs/known-limits.md) for the full list.
 
 ## Credits
 
-- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Christoph Nakazawa is the foundation of these presets. [Rule choices](docs/rule-choices.md#rules-from-nkzw) explains what we changed.
+- [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) by Christoph Nakazawa is the foundation of these presets. [Rule choices](https://github.com/callstack/oxlint-preset/blob/main/docs/rule-choices.md#rules-from-nkzw) explains what we changed.
 - [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) by Cloudflare is the source of our approach to type safety and adoption.
 - [`@callstack/eslint-config`](https://github.com/callstack/eslint-config-callstack) is the predecessor of these presets.
 
@@ -96,7 +96,7 @@ The presets also use rules from [`oxlint-plugin-no-excuses`](https://github.com/
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/callstack/oxlint-preset/blob/main/CONTRIBUTING.md).
 
 ## License
 
