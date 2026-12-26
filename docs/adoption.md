@@ -30,15 +30,17 @@ You do not have to repair everything. Stop when a repair costs more than it give
 
 The presets report most comments with [`no-excuses/no-comments`](../README.md#comments). Not every team wants this, so the agent asks you.
 
-We recommend the rule, because agents often use a comment to excuse unclear code. Without it, they must use a better name, a type or a test. Comments also become wrong with time, and agents trust them. JSDoc on exported items, license headers, and comments with a link to an issue stay permitted.
+We recommend the rule, because agents often use a comment to excuse unclear code. Without it, they must use a better name, a type or a test. Comments also become wrong with time, and agents trust them. JSDoc on exported items, license headers, and comments that start with `External fact:` or `Ref:` stay permitted.
 
-The cost is that the rule also reports comments that explain a real constraint. The baseline can keep your old comments.
+The cost is that the rule also reports useful comments that do not have this form. The baseline can keep your old comments.
+
+The [adoption guide of the rule](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md) explains what to do with each comment, and how to clean old comments one folder at a time. The skill uses these steps.
 
 ## What to review
 
 - **Disable comments:** agents add one with a reason if the code is correct. This is better than a change of runtime code that only satisfies lint. Check that you agree with each reason.
 - **Changes of runtime code:** lint and tests can pass although a repair makes the code worse. The agent lists these changes in the pull request.
-- **Deleted comments:** check that no important information is lost.
+- **Deleted comments:** check that no important information is lost. The guide of the rule has [more points to check](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#clean-old-comments).
 - **Larger baseline:** when a new report appears, Oxlint suggests `--suppress-all`, which hides it. Accept a larger baseline only if a preset update adds rules, or if old code moves to another file.
 
 ## Limits of the baseline

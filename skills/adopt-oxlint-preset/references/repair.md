@@ -37,6 +37,7 @@ Frequent cases:
 - **Data that is open by design,** such as React props: define one type for it, such as `type Props = Record<string, unknown>`, and use a disable comment there. Do not invent a complex value type.
 - **Tests that pass a wrong value on purpose:** use `// @ts-expect-error -- <reason>`, not a chain of assertions. List it as a disable comment.
 - **Console output:** delete output only if it is clearly for debugging, and list it in the report. Keep output that a user or operator needs. For command-line scripts, ask the user to permit `no-console` in that folder.
+- **Comments:** follow [What to do with each comment](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#what-to-do-with-each-comment). To clean old comments, show the user the table from [Clean old comments](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#clean-old-comments), and wait for approval before you edit the code.
 
 If a rule needs a disable comment for most of its reports in source files, do not repair it:
 

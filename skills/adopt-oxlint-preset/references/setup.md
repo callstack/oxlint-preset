@@ -80,6 +80,7 @@ Check that `.gitignore` contains `node_modules` and the build folders, because O
 - **Unused disable comments:** `oxlint --fix` removes most unused `oxlint-disable` comments. Remove the others by hand, also `eslint-disable` comments that remain. If a comment names several rules, remove only the unused names.
 - **Type errors,** such as `typescript(TS2304)`: repair real errors. They are false if a file belongs to another `tsconfig`, or if it imports build output that does not exist. If CI already runs `tsc`, and lint reports false type errors, set `options: { typeCheck: false }`.
 - **Files that need build output or another `tsconfig`:** rules that use types can still give false reports there, such as `no-unsafe-call`. Add files that only re-export build output to `ignorePatterns`. For other files, tell the user in the report, and do not repair these reports.
+- **`Cannot check JSDoc`:** set `entries` or `jsdoc` for [`no-excuses/no-comments`](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#entries). Do not record this report in the baseline, because it hides the other JSDoc reports of the file.
 
 ## The comment question
 
@@ -91,7 +92,7 @@ Else run `npx oxlint`, count the reports of the rule, and ask the user. Replace 
 >
 > I recommend it for code that agents write. Agents often add a comment to explain unclear code. Without it, they must make the code clear. Comments also become wrong when the code changes, and agents trust them.
 >
-> The rule permits JSDoc on exported items, directives with a reason, license headers, and comments with a link to an issue, a pull request or an RFC. The cost: it also reports comments that explain a real constraint.
+> The rule permits JSDoc on exported items, directives with a reason, license headers, and comments that start with `External fact:` or `Ref:`, such as `Ref: #12`. The cost: it also reports useful comments that do not have this form.
 >
 > _With a baseline:_ Your old comments can stay, so the rule applies only to new ones.
 >

@@ -6,8 +6,6 @@ Add the lines below to the agent instructions that the repository already has, s
 - `<prune>`: the command that prunes the baseline, such as `pnpm exec oxlint --prune-suppressions`.
 - `<folder>`: "the repository root", or the path of the lint folder, such as `packages/app`.
 
-If the user turned off `no-excuses/no-comments`, leave out the line that starts with "Do not delete a comment".
-
 ```md
 ## Lint
 
@@ -15,10 +13,11 @@ If the user turned off `no-excuses/no-comments`, leave out the line that starts 
 - Do not turn off rules without approval.
 - Do not change what correct code does, or make it more complex, only to pass lint. Add `// oxlint-disable-next-line <rule> -- <reason>` instead. The reason must say why the code is correct.
 - List each new disable comment, and each lint repair that changes runtime code, in the pull request description.
-- Do not delete a comment only to pass lint. First move its information to a name, a type or a test. If this is not possible, ask.
 ```
 
-If the project has a baseline, also add:
+If the project uses `no-excuses/no-comments`, also add the `## Comments` block from [What to do with each comment](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md#what-to-do-with-each-comment). Copy it without changes.
+
+If the project has a baseline, also add these lines to the `## Lint` section:
 
 ```md
 - Do not run `oxlint --suppress-all`, although Oxlint suggests it. Do not add entries to `oxlint-suppressions.json`, and do not increase its numbers.
