@@ -87,11 +87,15 @@ test('the node preset has no React rules', () => {
   );
 });
 
-test('comments need a reason, a link or an exported item', () => {
+test('comments need a reason, a template or an exported item', () => {
   const reports = diagnose('node').filter(({ filename }) => filename.endsWith('comments.ts'));
   assert.deepEqual(
     new Set(reports.map(({ message }) => message.split(/[.:]/u)[0])),
     new Set(['Comment not allowed', 'JSDoc not allowed here']),
+  );
+  assert.deepEqual(
+    reports.map(({ labels }) => labels[0]?.span.line).toSorted((a = 0, b = 0) => a - b),
+    [4, 6, 16],
   );
 });
 

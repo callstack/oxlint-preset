@@ -107,7 +107,8 @@ export default defineConfig({
 
 - JSDoc on exported items.
 - Directives with a reason, such as `// @ts-expect-error: the types are wrong`.
-- Comments with a link to an issue, a pull request or an RFC.
+- Facts from outside your code, such as `// External fact: Safari drops the first frame after resume.`
+- References to an issue, a specification or another source, such as `// Ref: #12 Remove this check after the fix.` A comment with a link but without a template is reported.
 - License headers.
 
 To change it, set the rule in your configuration. For example, a library can permit JSDoc only on its public API:
@@ -126,7 +127,7 @@ rules: {
 | Permit no JSDoc                     | `['error', { jsdoc: 'none' }]`                              |
 | Turn the rule off                   | `'off'`                                                     |
 
-Your options replace the options of the preset, so always set `jsdoc`. The plugin has [more options](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#options), for example for directives and links.
+Your options replace the options of the preset, so always set `jsdoc`. The plugin has [more options](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses#options), for example for directives and for your own comment templates. If your project has many old comments, follow its [adoption guide](https://github.com/mdjastrzebski/oxlint-plugin-no-excuses/blob/main/docs/adoption.md).
 
 To turn the rule off only in tests, use `overrides`:
 
