@@ -44,7 +44,7 @@ Save the files outside the repository, for example in a temporary folder. Also s
    ```
 
 5. Do the section for the starting point: [No linter](#no-linter), [ESLint](#eslint) or [Other Oxlint rules](#other-oxlint-rules).
-6. If you saved the old rules, run `npx oxlint --print-config > <temp-folder>/rules-after.json`. Then compare them with [compare-rules.mjs](../scripts/compare-rules.mjs): `node <skill-dir>/scripts/compare-rules.mjs <temp-folder>/rules-before.json <temp-folder>/rules-after.json`. Run it from the lint folder, because it compares the rules of each file that Git tracks there, and gives the number of files for each change. A lost rule can have a replacement with another name, such as `react-doctor/rn-no-raw-text` for `react-native/no-raw-text`. The script does not compare files that do not exist yet. If the new overrides turn off a rule for a folder or a file type that the project does not have, read them. It skips the files in `ignorePatterns`, and names the files that only the new patterns remove from lint. It reads patterns as ESLint does. Oxlint does not support groups such as `?(x)`, so the script can list a rule that an old Oxlint configuration did not run. A rule that is off in TypeScript files because the compiler does the same check is not a loss. Do not add lost rules or make weaker rules strict again. Put them in the report, and recommend the ones that the project needs.
+6. If you saved the old rules, run `npx oxlint --print-config > <temp-folder>/rules-after.json`. Then compare them with [compare-rules.mjs](../scripts/compare-rules.mjs): `node <skill-dir>/scripts/compare-rules.mjs <temp-folder>/rules-before.json <temp-folder>/rules-after.json`. Run it from the lint folder, because it compares the rules of each file that Git tracks there, and gives the number of files for each change. A lost rule can have a replacement with another name, such as `react-doctor/rn-no-raw-text` for `react-native/no-raw-text`. The script does not compare files that do not exist yet. If the new overrides turn off a rule for a folder or a file type that the project does not have, read them. It skips the files in `ignorePatterns`, and names the files that only the new patterns remove from lint. It reads patterns as ESLint does. Oxlint does not support groups such as `?(x)`, so the script can list a rule that an old Oxlint configuration did not run. A rule that is off in TypeScript files because the compiler does the same check is not a loss. Except for the rules that are specific to the project, do not add lost rules or make weaker rules strict again. Put them in the report, and recommend the ones that the project needs.
 7. Set the `lint` script in the `package.json` of the lint folder to `oxlint`. If the old script had a path, such as `eslint src`, compare the files that lint now reads. Add generated files, vendored files such as `.yarn/`, and separate projects such as `examples`, to `ignorePatterns`. Also add the folders of installed skills, such as `.claude/skills/` and `.agents/skills/`, there and to the ignored files of the formatter. Run lint in CI for every pull request. The baseline and `check-baseline.mjs` do not find new reports without it.
 
 ## No linter
@@ -53,7 +53,12 @@ Check that `.gitignore` contains `node_modules` and the build folders, because O
 
 ## ESLint
 
-1. Do not convert the ESLint rules, because the preset replaces them. Copy the ignored paths to `ignorePatterns`.
+1. Copy the ignored paths to `ignorePatterns`. Do not convert general rules, because the preset replaces them. Keep the rules that are specific to the project, such as `no-restricted-imports`, `no-restricted-syntax`, or rules from a local plugin:
+   - **Oxlint has the rule:** copy it from `rules-before.json` to `oxlint.config.ts`, with its options and its `files`. If the preset also sets the rule, add the old options to the options of the preset, because your options replace them.
+   - **Oxlint does not have the rule:** tell the user what the rule protects, and ask if you can remove it. If it comes from a plugin, first try to run the plugin with `jsPlugins`. If the user wants to keep the rule, keep ESLint with only these rules. Do not remove ESLint before the user answers.
+
+   Show that each rule that you kept still reports a violation. Then undo the violation.
+
 2. While ESLint is still installed, change the `eslint-disable` comments, so that `oxlint --fix` can remove the unused ones:
 
    ```sh

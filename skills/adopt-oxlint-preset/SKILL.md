@@ -33,7 +33,7 @@ Follow the Git and pull request rules of the repository. If they permit it, make
 ## Part B: Check the baseline in CI
 
 1. Copy [check-baseline.mjs](scripts/check-baseline.mjs) to `scripts/` in the lint folder. It compares the baseline with the one on `origin/main`, or on the Git ref in its first argument. It fails if the count of a rule increases in a file. Run the formatter of the project on it.
-2. Run it in CI in its own job, from the lint folder, and only for pull requests. Tell the user not to make this job a required check. If an increase is correct, for example after a preset update that adds rules, a maintainer can then merge although the job fails. Keep lint as a required check. Fetch the default branch first. In a shallow checkout, which is the default in GitHub Actions, use `git fetch --depth=1 origin +main:refs/remotes/origin/main`. In a full clone, use `git fetch origin main`, because `--depth` removes its history. Check out the merge commit of the pull request, not the head of its branch. `actions/checkout` does this by default. Else the check fails for old branches after a repair on `main`.
+2. Run it in CI in its own job, from the lint folder, and only for pull requests. Tell the user not to make this job a required check. If an increase is correct, for example after a preset update that adds rules, a maintainer can then merge although the job fails. The exception is a repository that uses auto-merge, or where agents merge pull requests: nobody then sees the failed job, so recommend to require it. For a correct increase, an administrator must then bypass the check. Keep lint as a required check. Fetch the default branch first. In a shallow checkout, which is the default in GitHub Actions, use `git fetch --depth=1 origin +main:refs/remotes/origin/main`. In a full clone, use `git fetch origin main`, because `--depth` removes its history. Check out the merge commit of the pull request, not the head of its branch. `actions/checkout` does this by default. Else the check fails for old branches after a repair on `main`.
 3. Show that it passes without a change, and fails after you increase a count. Then undo the increase.
 
 ## Part C: Repair old reports
@@ -51,6 +51,7 @@ Follow [repair](references/repair.md).
 Put this in the pull request description, and give the user a short summary. Leave out the items that do not apply to the part that you did:
 
 - The rules that the project had before and does not have now, the rules that are weaker (lower severity or fewer files), the rules with other options, and the ones that you recommend to add again.
+- The rules that are specific to the project: the ones that you kept, and the ones that the user agreed to remove.
 - The rules that are off, with the reason.
 - The number of reports in the baseline for each rule, or that there is no baseline.
 - Each new disable comment, with its reason.
